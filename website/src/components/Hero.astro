@@ -1,0 +1,100 @@
+---
+import Header from './Header.astro';
+import Mascot from './Mascot.astro';
+import { hero } from '../data/site';
+/** Left, bottom (percent of the hero), size in 8px steps, colour. */
+const pixels = [
+  [47, 74, 3, 'pixel'], [50, 62, 2, 'amber'], [56, 82, 4, 'cobalt'], [61, 70, 2, 'sky'], [90, 78, 3, 'amber'],
+  [94, 62, 4, 'pixel'], [96, 44, 2, 'sky'], [87, 86, 2, 'pixel'], [52, 88, 2, 'cobalt'], [97, 20, 3, 'cobalt'],
+] as const;
+---
+<section class="hero night" id="top">
+  <div class="bar"><Header /></div>
+  <div class="pixels" aria-hidden="true">
+    {pixels.map(([x, y, s, c]) => <i style={`left:${x}%;bottom:${y}%;width:${s * 8}px;height:${s * 8}px;background:var(--${c})`} />)}
+  </div>
+  <div class="words">
+    <h1>{hero.heading}</h1>
+    <p>{hero.text}</p>
+    <a class="button" href="#services" data-perk>{hero.action}</a>
+  </div>
+  <button class="host" type="button" data-host aria-label="Poke the BrikaByte mascot, a man in a red fez with a big moustache, holding a brik">
+    <Mascot pose="wink" poses={['wave', 'surprised', 'eat']} eager />
+  </button>
+  <button class="still" type="button" data-still-toggle hidden>
+    <svg viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges"><path class="bars" d="M1 1h2v6H1zM5 1h2v6H5z" /><path class="play" d="M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z" /></svg>
+    <span data-label>Pause motion</span>
+  </button>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 6fr) minmax(0, 5fr);
+    min-height: min(100svh, 62rem);
+    padding-inline: var(--edge);
+    overflow: clip;
+    border-bottom: 10px solid var(--ink);
+  }
+  .bar { grid-column: 1 / -1; padding-block: 1.25rem; z-index: 2; }
+  .words { grid-area: 2 / 1; align-self: center; z-index: 1; padding-block: 1.5rem 5rem; }
+  h1 { font-size: clamp(2.6rem, min(4.9vw, 8.5svh), 4.5rem); max-width: 9em; /* always three lines, clear of his tassel */ }
+  .words p { margin: clamp(1rem, 3.4svh, 2rem) 0 clamp(1.4rem, 3.8svh, 2.25rem); max-width: min(46ch, 36vw); }
+
+  .host {
+    grid-area: 2 / 2;
+    align-self: end;
+    justify-self: end;
+    width: min(53vw, 58rem, 104svh);
+    /* On wide screens he leans out past the text column */
+    margin-right: calc(var(--gutter) * -0.35 - clamp(0px, (100vw - 84rem) / 2 - var(--gutter), 8rem));
+    padding: 0;
+    border: 0;
+    background: none;
+    touch-action: manipulation;
+  }
+  .host:focus-visible { outline-offset: -6px; }
+
+  .still[hidden] { display: none; }
+  .pixels i { position: absolute; }
+  .still svg { width: 1rem; height: 1rem; fill: currentColor; }
+  .play, :global(html[data-still]) .bars { display: none; }
+  :global(html[data-still]) .play { display: inline; }
+  .still {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    position: absolute;
+    left: var(--edge);
+    bottom: 1rem;
+    z-index: 2;
+    padding: 0.4rem 0.75rem;
+    border: 2px solid var(--cream);
+    border-radius: 6px;
+    background: var(--night);
+    color: var(--cream);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 56rem) {
+    .hero { grid-template: auto auto 1fr / minmax(0, 1fr); min-height: 0; }
+    .words { grid-area: 2 / 1; padding-block: 1.25rem 0; }
+    h1 { max-width: none; }
+    .words p { margin-block: 1.1rem 1.4rem; max-width: 46ch; }
+    .host { grid-area: 3 / 1; justify-self: center; width: min(98vw, 42rem); margin: 0.5rem calc(var(--gutter) * -1) 0; translate: -2vw 0; }
+    .pixels { position: absolute; inset: auto 0 0; height: 26rem; }
+    .pixels i:nth-child(-n + 4) { display: none; }
+    .pixels i:nth-child(6) { translate: -14vw 5rem; }
+    .pixels i:nth-child(8), .pixels i:nth-child(9) { display: none; }
+    /* Only the icon, above his waving hand */
+    .still { position: static; grid-area: 3 / 1; align-self: start; justify-self: end; margin-right: -0.9rem; justify-content: center; width: 2.75rem; padding: 0; border: 0; background: none; }
+    .still span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  /* Short, wide screens: phones on their side and small laptops */
+  @media (min-width: 56.01rem) and (max-height: 44rem) {
+    .words { padding-block: 0.5rem 2.5rem; }
+  }
+</style>

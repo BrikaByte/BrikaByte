@@ -1,0 +1,76 @@
+---
+/**
+ * The brik that opens. A square sheet with its corners folded to the middle:
+ * each corner is a flap hinged on the diamond, turned 180 degrees by `is-open`.
+ * Drawn once for the top left corner; the others are the same flap turned by quarter turns.
+ */
+import Filling from './Filling.astro';
+import { services } from '../data/site';
+const dots = [[160, 74, 5], [148, 96, 3], [100, 134, 4], [84, 156, 5], [104, 170, 3], [172, 100, 3], [60, 172, 3]];
+/** One path for a pixel glyph, so no seams show between its squares. */
+const pixels = (rows: string[]) => rows.flatMap((r, y) => [...r].map((c, x) => (c === '#' ? `M${x * 6.5} ${y * 6.5}h6.6v6.6h-6.6z` : ''))).join('');
+const inner = [[60, 40, 4], [96, 26, 5], [30, 78, 5], [130, 18, 4], [20, 130, 4], [70, 82, 5], [104, 60, 4], [48, 118, 4]];
+---
+<div class="brik" data-brik aria-hidden="true">
+  <svg class="base" viewBox="0 0 400 400">
+    <path d="M200 0L400 200L200 400L0 200Z" fill="#e88f28" stroke="#020914" stroke-width="6" />
+    <path d="M200 26L374 200L200 374L26 200Z" fill="#fbc168" />
+    <path d="M196 84C232 74 262 98 292 116C326 138 330 172 318 204C312 240 300 282 262 302C232 320 206 306 176 316C138 322 104 296 92 262C76 232 88 204 96 176C104 140 124 124 146 108C162 96 176 90 196 84Z" fill="#fffdf6" stroke="#020914" stroke-width="5" />
+    <path d="M268 126C306 146 312 176 302 206C296 240 284 270 254 288" fill="none" stroke="#dbe6ee" stroke-width="9" stroke-linecap="round" />
+    <circle cx="200" cy="200" r="46" fill="#fdb602" stroke="#020914" stroke-width="5" />
+    <path d="M239 212A41 41 0 0 1 176 232" fill="none" stroke="#e98a10" stroke-width="8" stroke-linecap="round" />
+    <path d="M171 189A32 32 0 0 1 190 170" fill="none" stroke="#fff3c4" stroke-width="9" stroke-linecap="round" />
+    {[[139, 139, -14, 0.95], [271, 133, 0, 0.95], [270, 268, -8, 0.98], [140, 258, -12, 0.95]].map(([x, y, r, k], i) => (
+      <g transform={`translate(${x} ${y}) rotate(${r}) scale(${k})`}><Filling id={services[i].id} /></g>
+    ))}
+  </svg>
+  {services.map((s, i) => (
+    <div class="corner" style={`rotate:${i * 90}deg`}>
+      <div class="flap" data-flap={s.id}>
+        <svg class="face inside" viewBox="0 0 200 200">
+          <path d="M8 6Q3 3 6 8L6 194L200 0Z" transform="translate(0 0)" fill="#fbc168" />
+          <path class="hit" d="M3 200V10Q3 3 10 3H200Z" fill="#fcd28c" stroke="#020914" stroke-width="6" stroke-linejoin="round" />
+          <path d="M14 172V22Q14 14 22 14H172" fill="none" stroke="#e88f28" stroke-width="9" stroke-dasharray="1 15" stroke-linecap="round" />
+          {inner.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="#eaa24a" />)}
+        </svg>
+        <svg class="face outside" viewBox="0 0 200 200">
+          <path class="hit" d="M200 0V200H0Z" fill="#f6a744" />
+          <path d="M200 0V200H0L26 174Q120 186 158 158Q186 120 174 26Z" fill="#dd8420" />
+          <path d="M196 34V196H34" fill="none" stroke="#fbc872" stroke-width="13" stroke-dasharray="0.1 13" stroke-linecap="round" />
+          <path d="M181 62V181H62" fill="none" stroke="#b85f0e" stroke-width="4" stroke-dasharray="7 8" stroke-linecap="round" />
+          <path d="M190 20L20 190" stroke="#fdd891" stroke-width="8" stroke-linecap="round" />
+          {dots.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="#dc8a30" />)}
+          <path d="M200 0V200H0Z" fill="none" stroke="#020914" stroke-width="6" stroke-linejoin="round" />
+          <g transform={`rotate(${-90 * i} 140 140)`}>
+            <path d={pixels(s.glyph)} transform="translate(114 116.500)" fill="#fdd891" />
+            <path d={pixels(s.glyph)} transform="translate(114 114)" fill="#6d2c04" />
+          </g>
+          <path d="M200 176L176 200H200Z" fill="#cb1624" stroke="#020914" stroke-width="5" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .brik { position: relative; width: 100%; aspect-ratio: 1; perspective: 1400px; user-select: none; -webkit-user-select: none; }
+  .base { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .corner { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+  .flap {
+    position: absolute;
+    inset: 0 50% 50% 0;
+    transform-style: preserve-3d;
+    transform: rotate3d(1, -1, 0, var(--turn, 180deg));
+    transition: transform 260ms var(--out);
+    touch-action: pan-y pinch-zoom;
+  }
+  .flap.is-open { --turn: 0deg; transition: transform 420ms var(--snap); }
+  .flap.is-lifted:not(.is-open) { --turn: 158deg; }
+  .flap.is-held { transition: none; }
+  .face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .outside { transform: rotate3d(1, -1, 0, 180deg); }
+  .hit { pointer-events: auto; cursor: grab; }
+  .is-held .hit { cursor: grabbing; }
+  /* Without JavaScript nothing can close it, so it is served open */
+  :global(html:not(.js)) .flap { --turn: 0deg; }
+</style>

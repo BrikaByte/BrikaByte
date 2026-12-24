@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import wordmark from '../../../assets/branding/wordmark.png';
+import { nav, site } from '../data/site';
+interface Props { home?: string }
+const { home = '#top' } = Astro.props;
+const onHome = home === '#top';
+---
+<header>
+  <a class="mark" href={home} aria-label={`${site.name}, home`}>
+    <Image src={wordmark} alt="" width={184} densities={[1, 2]} loading="eager" />
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      {nav.map((n) => (
+        <li class:list={[n.href.startsWith('http') && 'out', n.href === '#services' && 'spare']}>
+          <a href={n.href.startsWith('#') && !onHome ? home + n.href : n.href}>{n.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .mark { flex: none; }
+  .mark img { width: clamp(6.6rem, 12vw, 11.5rem); height: auto; }
+  ul { display: flex; gap: clamp(0.9rem, 2.6vw, 2.5rem); }
+  a { display: block; padding: 0.7rem 0; font-weight: 600; text-decoration-color: transparent; transition: text-decoration-color 120ms; white-space: nowrap; }
+  nav a:focus-visible { text-decoration-color: currentColor; }
+  @media (hover: hover) and (pointer: fine) { nav a:hover { text-decoration-color: var(--amber); } }
+  @media (max-width: 30rem) {
+    ul { font-size: 0.9375rem; }
+    /* GitHub is still linked from the plate, the contact form and the footer */
+    .out { display: none; }
+  }
+  /* The hero button right below goes to the same place */
+  @media (max-width: 26rem) { .spare { display: none; } }
+</style>

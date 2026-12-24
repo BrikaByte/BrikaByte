@@ -1,0 +1,41 @@
+---
+/** Dev only. The README banner (/card) and the social card (/card?og), photographed by scripts/export-mascot.mjs. */
+import '../styles/global.css';
+import Mascot from '../components/Mascot.astro';
+import wordmark from '../../../assets/branding/wordmark.png';
+import { hero } from '../data/site';
+const pixels = [[3, 78, 16, 'pixel'], [44, 84, 24, 'amber'], [50, 66, 16, 'sky'], [47, 14, 16, 'cobalt'], [93, 80, 32, 'cobalt'], [95, 58, 16, 'sky'], [90, 66, 16, 'amber'], [6, 12, 24, 'cobalt'], [28, 8, 16, 'amber']] as const;
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Card</title></head>
+  <body>
+    <div class="card night">
+      {pixels.map(([x, y, s, c]) => <i style={`left:${x}%;bottom:${y}%;width:${s}px;height:${s}px;background:var(--${c})`} />)}
+      <div class="words"><img src={wordmark.src} alt="" /><p>{hero.heading}</p></div>
+      <Mascot pose="wink" poses={['wave', 'surprised']} eager />
+    </div>
+    <style is:global>
+      body { margin: 0; }
+      .card { position: relative; width: 1280px; height: 440px; overflow: hidden; }
+      .card i { position: absolute; }
+      .card .rig { position: absolute; right: 40px; bottom: 0; width: 560px; }
+      .card .words { position: absolute; left: 64px; top: 50%; translate: 0 -50%; }
+      .card .words img { width: 580px; }
+      .card .words p { display: none; font: 400 54px/1.08 var(--display); letter-spacing: -0.02em; max-width: 11ch; margin-top: 36px; }
+      .og .card { width: 1200px; height: 630px; }
+      .og .card .rig { width: 700px; right: 12px; }
+      .og .card .words { left: 60px; }
+      .og .card .words img { width: 330px; }
+      .og .card .words p { display: block; }
+      .og .card i:nth-child(-n + 4), .og .card i:nth-child(8) { display: none; }
+    </style>
+    <script>
+      import { pose } from '../scripts/pose';
+      Object.assign(window, { pose: (name: string) => pose(document.querySelector<HTMLElement>('.rig')!, name) });
+    </script>
+    <script is:inline>
+      if (new URLSearchParams(location.search).has('og')) document.body.className = 'og';
+    </script>
+  </body>
+</html>

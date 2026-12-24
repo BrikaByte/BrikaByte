@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Mascot from '../components/Mascot.astro';
+import { notFound, site } from '../data/site';
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title={`Page not found, ${site.name}`} index={false}>
+  <div class="page night">
+    <Header home={home} />
+    <main id="main" tabindex="-1">
+      <div>
+        <h1>{notFound.heading}</h1>
+        <p>{notFound.text}</p>
+        <a class="button" href={home}>{notFound.action}</a>
+      </div>
+      <Mascot pose="surprised" eager />
+    </main>
+  </div>
+</Base>
+
+<style>
+  .page { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; padding: 1.25rem var(--gutter) 0; overflow: clip; border-bottom: 10px solid var(--ink); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; outline: none; }
+  main > :global(.rig) { align-self: end; }
+  p { margin: 1.25rem 0 2rem; }
+  @media (max-width: 56rem) {
+    main { grid-template-columns: minmax(0, 1fr); padding-top: 2rem; }
+    main > :global(.rig) { width: min(108%, 34rem); margin-inline: auto; }
+  }
+</style>

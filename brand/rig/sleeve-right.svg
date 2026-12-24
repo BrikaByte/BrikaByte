@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2508 2508" width="2508" height="2508">
+  <!-- Viewer-right upper arm below the shoulder, where the plate hid it. -->
+  <defs><filter id="m" color-interpolation-filters="sRGB" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8" /></filter></defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#132343" stroke="#030307" stroke-width="22" d="M1500 1206C1590 1218 1630 1258 1664 1315C1717 1398 1766 1560 1768 1820L1560 1820C1570 1600 1560 1400 1500 1206Z" />
+    <g filter="url(#m)" fill="#060c1a">
+      <path d="M1566 1330C1610 1420 1630 1600 1626 1812L1566 1812Z" />
+      <path d="M1604 1470C1650 1490 1700 1484 1736 1460C1704 1516 1650 1530 1606 1510Z" />
+      <path d="M1610 1590C1660 1620 1710 1610 1746 1580C1716 1640 1660 1660 1612 1636Z" />
+    </g>
+    <path fill="#5a5e9a" d="M1690 1424C1716 1462 1722 1470 1728 1500C1704 1482 1690 1456 1682 1424ZM1734 1540C1744 1580 1746 1610 1746 1650C1730 1620 1724 1580 1720 1548Z" />
+  </g>
+</svg>

@@ -1,0 +1,73 @@
+---
+import Mascot from './Mascot.astro';
+import { projects, projectsIntro } from '../data/site';
+const n = 20;
+const petal = 'M0 -47C15 -39 23 -20 23 0C23 20 15 39 0 47C-15 39 -23 20 -23 0C-23 -20 -15 -39 0 -47Z';
+---
+<section class="ground tiled" id="projects" aria-labelledby="projects-h">
+  <div class="wrap">
+    <ul>
+      {projects.map((p) => (
+        <li class="plate">
+          <svg viewBox="-400 -400 800 800" aria-hidden="true">
+            <circle r="392" fill="#f4f8fb" stroke="#020914" stroke-width="10" />
+            <circle r="352" fill="#214370" />
+            <circle r="243" fill="#f4f8fb" stroke="#020914" stroke-width="6" />
+            {Array.from({ length: n }, (_, i) => (
+              <g transform={`rotate(${(i * 360) / n}) translate(0 -297)`}>
+                <path d={petal} fill="#f4f8fb" />
+                <path d="M0 -21C7 -13 7 -7 5 -5C7 -7 12 -6 16 0C12 6 7 7 5 5C7 7 7 13 0 21C-7 13 -7 7 -5 5C-7 7 -12 6 -16 0C-12 -6 -7 -7 -5 -5C-7 -7 -7 -13 0 -21Z" fill="#214370" />
+                <g transform={`rotate(${180 / n} 0 297)`} fill="#f4f8fb"><path d="M0 -41l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM0 19l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" /></g>
+              </g>
+            ))}
+          </svg>
+          <div>
+            <h3>{p.name}</h3>
+            <p>{p.text}</p>
+            <a href={p.link.href}>{p.link.label}<span class="sr">: {p.name}</span></a>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="side">
+      <h2 id="projects-h">{projectsIntro.heading}</h2>
+      <p>{projectsIntro.text}</p>
+      <p>{projectsIntro.aside}</p>
+      <div class="host"><Mascot pose="code" /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tiled { position: relative; background: var(--cobalt); color: var(--cream); padding-bottom: 0; overflow: clip; }
+  /* The tile stays behind the plate; words sit on plain cobalt */
+  .tiled::before {
+    content: '';
+    position: absolute;
+    inset: 0 50% 0 0;
+    background: var(--tile) 0 0 / 96px 96px;
+    border-right: 10px solid var(--ink);
+  }
+  .wrap { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 7vw, 7rem); align-items: end; }
+  ul { align-self: center; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: var(--section); }
+  .plate { position: relative; width: min(100%, 37rem); aspect-ratio: 1; color: var(--night); }
+  .plate svg { width: 100%; }
+  .plate div { position: absolute; inset: 22%; display: grid; align-content: center; justify-items: center; gap: 0.5rem; text-align: center; }
+  .plate a { color: var(--cobalt); font-weight: 700; padding: 0.6rem 0; }
+  .side p { margin-top: 1rem; max-width: 40ch; }
+  .host { width: min(100%, 35rem); margin-top: 2rem; }
+
+  @media (max-width: 56rem) {
+    .tiled { padding-top: calc(48px + 3.5rem); }
+    .tiled::before { inset: 0 0 auto; height: 58px; border: 0; border-bottom: 10px solid var(--ink); background-size: 48px 48px; }
+    .wrap { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .side { display: contents; }
+    h2 { order: -3; }
+    .side p { order: -2; margin: 0; }
+    .side p + p { order: 1; }
+    ul { padding: 1rem 0 0; }
+    .plate { width: min(108%, max(20rem, 120svh)); margin-inline: -4%; justify-self: center; }
+    .host { order: 2; width: 92%; margin: 0.5rem auto 0; }
+  }
+  @media (max-width: 24rem) { .plate div { inset: 23%; gap: 0; font-size: 0.875rem; line-height: 1.35; } h3 { font-size: 1.0625rem; } .plate a { padding: 0.3rem 0; } }
+</style>

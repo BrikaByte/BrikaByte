@@ -1,0 +1,60 @@
+---
+/** What sits under each corner of the brik, drawn around 0,0. page.ts sets `data-on` when its corner opens. */
+interface Props { id: string }
+const { id } = Astro.props;
+const cog = Array.from({ length: 8 }, (_, i) => `rotate(${i * 45})`);
+---
+<g class="filling" data-filling={id} stroke="#020914" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+  {id === 'apps' && (
+    <g class="f-phone">
+      <rect x="-25" y="-43" width="50" height="86" rx="9" fill="#021130" />
+      <path d="M-17 -31H17V25H-17Z" fill="#79aded" stroke="none" />
+      <path d="M-13 -20h6v6h-6zM7 -20h6v6h-6zM-9 -3h18v5h5v5h-9v-5h-10v5h-9v-5h5z" fill="#020914" stroke="none" />
+      <path d="M-5 34H5" stroke="#f4f8fb" stroke-width="4" />
+    </g>
+  )}
+  {id === 'automation' && (
+    <g class="f-cog">
+      {cog.map((r) => <path d="M-8 -42H8L11 -24H-11Z" fill="#4377c2" transform={r} />)}
+      <circle r="29" fill="#4377c2" />
+      <circle r="11" fill="#fffdf6" />
+      <path d="M-19 -8A21 21 0 0 1 -6 -20" stroke="#79aded" />
+    </g>
+  )}
+  {id === 'open-source' && [['#020914', '21'], ['#58ad37', '11']].map(([c, w]) => (
+    <g stroke={c} stroke-width={w}>
+      <path class="f-left" d="M-21 -19L-40 0L-21 19" />
+      <path d="M8 -26L-8 26" />
+      <path class="f-right" d="M21 -19L40 0L21 19" />
+    </g>
+  ))}
+  {id === 'services' && (
+    <Fragment>
+      <rect x="-46" y="-25" width="27" height="50" rx="5" fill="#f4f8fb" />
+      <path d="M-33 -10V-9M-33 9V10" stroke-width="7" />
+      <g class="f-plug">
+        <path d="M37 0C48 0 44 16 53 18" stroke-width="11" />
+        <path d="M1 -9H-13M1 9H-13" stroke-width="7" />
+        <path d="M1 -20H21Q37 -20 37 -6V6Q37 20 21 20H1Z" fill="#cb1624" />
+        <path d="M11 -10H21" stroke="#f4a29d" />
+      </g>
+    </Fragment>
+  )}
+</g>
+
+<!-- Global: the same drawing sits in the brik and beside each description -->
+<style is:global>
+  .f-plug { transition: transform 260ms var(--out) 160ms; }
+  [data-on] .f-plug { transform: translateX(-18px); }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-still]) [data-on] {
+      .f-phone { animation: buzz 90ms linear 200ms 9 alternate; }
+      .f-cog { animation: turn 1.5s cubic-bezier(0.6, 0, 0.3, 1) 160ms; }
+      .f-left { animation: apart 520ms var(--out) 200ms; --by: -11px; }
+      .f-right { animation: apart 520ms var(--out) 200ms; --by: 11px; }
+    }
+  }
+  @keyframes buzz { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateX(2px); } }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @keyframes apart { 35% { transform: translateX(var(--by)); } }
+</style>

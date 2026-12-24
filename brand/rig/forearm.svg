@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2508 2508" width="2508" height="2508">
+  <!-- The sleeve below the wordmark line, seen only when he lifts the arm: two more soft folds like the ones above it. -->
+  <defs>
+    <filter id="m" color-interpolation-filters="sRGB" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9" /></filter>
+    <path id="arm" d="M646 1560C622 1600 606 1650 612 1694C574 1716 548 1768 552 1822C536 1850 528 1880 526 1920L800 1920C800 1884 806 1862 818 1838C850 1812 868 1776 866 1744C890 1720 900 1690 896 1640L760 1500Z" />
+    <clipPath id="in"><use href="#arm" /></clipPath>
+  </defs>
+  <use href="#arm" fill="#132241" stroke="#030307" stroke-width="24" stroke-linejoin="round" />
+  <g clip-path="url(#in)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g filter="url(#m)" fill="#050a17">
+      <path d="M900 1640C880 1690 850 1720 800 1736C840 1750 850 1790 800 1840C780 1880 780 1900 770 1930L900 1930Z" />
+      <path d="M612 1700C670 1690 740 1706 790 1748C730 1740 670 1734 604 1752Z" />
+      <path d="M552 1826C620 1806 690 1816 750 1850C680 1850 610 1850 546 1872Z" />
+      <path d="M740 1600C770 1650 810 1680 860 1690L880 1650L780 1580Z" />
+    </g>
+    <path stroke="#030307" stroke-width="13" d="M612 1694C660 1676 724 1684 776 1716M552 1822C610 1800 676 1804 730 1830" />
+    <path fill="#5a5e9a" d="M586 1800C588 1756 616 1730 662 1722C628 1742 602 1766 586 1800ZM558 1904C564 1876 586 1862 620 1858C592 1872 572 1888 558 1904Z" />
+  </g>
+</svg>

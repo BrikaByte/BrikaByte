@@ -1,0 +1,26 @@
+---
+/** Dev only. /rig?pose=wave shows one pose on a transparent page for scripts/export-mascot.mjs. */
+import '../styles/global.css';
+import Mascot from '../components/Mascot.astro';
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Rig</title></head>
+  <body>
+    <Mascot pose="wink" poses={['wave', 'think', 'code', 'celebrate', 'surprised', 'eat']} eager />
+    <style is:global>
+      body { background: transparent; padding: 60px; }
+      .rig { width: 940px; }
+    </style>
+    <script>
+      import { pose } from '../scripts/pose';
+      Object.assign(window, { pose: (name: string) => pose(document.querySelector<HTMLElement>('.rig')!, name) });
+    </script>
+    <script is:inline>
+      const q = new URLSearchParams(location.search);
+      document.querySelector('.rig').dataset.pose = q.get('pose') || 'wink';
+      if (q.has('still')) document.documentElement.dataset.still = '';
+      if (q.has('bg')) document.body.style.background = '#' + q.get('bg');
+    </script>
+  </body>
+</html>

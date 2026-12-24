@@ -1,0 +1,113 @@
+---
+import { approach } from '../data/site';
+/** Origami-style drawings. Each one has a second state, drawn by CSS when its button is pressed. */
+const sheet = 'M30 50H170V190H30Z';
+const tri = 'M20 180L100 52L180 180Z';
+/** The red corner on every drawing means the same as on the brik: this folds. */
+const tab = '<path class="tab" d="M196 180V206H170Z"/>';
+const art = [
+  // understand: a plain sheet; press and a corner lifts to look underneath
+  `<path class="sheet" d="${sheet}"/><path class="under" d="M170 50V104L116 50Z"/><path class="peel" d="M116 50L170 104H116Z"/>`,
+  // explore: crease lines; press and they try another way
+  `<path class="sheet" d="${sheet}"/><g class="creases"><path d="M100 50V190M30 120H170"/></g><g class="creases b"><path d="M100 50L30 120L100 190L170 120Z"/></g>`,
+  // design: filling lands on the sheet
+  `<path class="sheet" d="${sheet}"/><path class="white" d="M92 84C120 76 146 96 146 122C148 150 124 164 98 160C70 160 54 142 58 118C60 98 74 88 92 84Z"/><g class="yolk"><circle cx="102" cy="122" r="21"/><path class="shine" d="M89 116A14 14 0 0 1 99 108"/></g>`,
+  // build: the corners come in, one left to go
+  `<path class="sheet" d="M100 50L170 120L100 190L30 120Z"/><circle class="egg" cx="100" cy="120" r="19"/><path class="flap" d="M30 120L100 50V120Z"/><path class="flap" d="M30 120L100 190V120Z"/><path class="flap" d="M170 120L100 190V120Z"/><path class="flap last" d="M170 120L100 50H170Z"/>`,
+  // test: poked until it leaks
+  `<g class="poked"><path class="sheet" d="${tri}"/><g class="dots"><circle cx="100" cy="100"r="3"/><circle cx="80" cy="140" r="3"/><circle cx="118" cy="146" r="3"/><circle cx="60" cy="164" r="3"/></g></g><path class="drip" d="M126 180C126 196 122 206 130 206C139 206 136 196 146 180Z"/><g class="fork"><path class="steel" d="M196 6L204 14L176 48C182 56 178 64 172 70L150 92L146 88L164 66L161 63L141 84L137 80L156 59L153 56L132 76L128 72L148 48C154 42 162 38 168 41Z"/></g>`,
+  // release: bitten
+  `<path class="sheet" d="M20 180L78 87C84 98 96 96 98 88C110 98 124 92 124 90L180 180Z"/><path class="more" d="M20 180L42 145C46 160 62 158 66 148C70 166 88 166 92 156C96 172 112 172 114 160C120 172 134 170 136 160C142 170 156 162 158 146L180 180Z"/><g class="crumbs"><path d="M70 60h9v9h-9zM112 50h7v7h-7zM140 68h8v8h-8zM92 36h6v6h-6z"/></g>`,
+];
+---
+<section class="ground amber" id="approach" aria-labelledby="approach-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="approach-h">{approach.heading}</h2>
+      <p>{approach.intro}</p>
+    </div>
+    <ol>
+      {approach.steps.map((s, i) => (
+        <li>
+          <button type="button" class={`d${i}`} aria-pressed="false" data-step aria-label={`Do step ${i + 1}, ${s.name.toLowerCase()}`}>
+            <svg viewBox={i > 3 ? '17 0 180 210' : '27 0 180 210'} aria-hidden="true" set:html={art[i] + tab} />
+          </button>
+          <div>
+            <h3>{i + 1}. {s.name}</h3>
+            <p>{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .amber { background: var(--amber); color: var(--night); }
+  .head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem clamp(2rem, 6vw, 6.5rem); align-items: end; }
+  ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 1.5rem; margin-top: clamp(2rem, 5vw, 4.5rem); }
+  h3 { font-size: clamp(1.15rem, 1.6vw, 1.5rem); margin-top: 0.75rem; }
+  li p { margin-top: 0.4rem; font-size: 1.0625rem; line-height: 1.45; }
+  button { display: block; width: 100%; padding: 0; border: 0; background: none; touch-action: manipulation; }
+
+  svg { width: 100%; overflow: visible; stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+  @media (hover: hover) and (pointer: fine) {
+    button svg { transition: transform 160ms var(--out); }
+    button:hover svg { transform: translateY(-4px); }
+  }
+
+  @media (max-width: 68rem) and (min-width: 40.01rem) {
+    ol { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 2.5rem; }
+    button { width: 70%; }
+  }
+  @media (max-width: 40rem) {
+    .head { grid-template-columns: minmax(0, 1fr); }
+    ol { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+    li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.1rem; align-items: center; }
+    h3 { margin-top: 0; }
+  }
+</style>
+
+<!-- Global because the drawings are injected as strings, out of reach of scoped styles -->
+<style is:global>
+  [data-step] {
+    .sheet { fill: #fff4dc; }
+    .under { fill: var(--amber); stroke: var(--amber); stroke-width: 7; }
+    .tab { fill: var(--red); stroke-width: 4; transform-origin: 183px 193px; }
+    .peel { fill: var(--pastry); transform-origin: 143px 77px; }
+    .creases { stroke-width: 4; stroke-dasharray: 2 11; }
+    .white { fill: #fff; }
+    .yolk { fill: var(--yolk); }
+    .shine { stroke: #fff3c4; }
+    .egg { fill: var(--yolk); }
+    .flap { fill: #ffe3ad; }
+    .dots circle, .crumbs path { fill: var(--ink); stroke: none; }
+    .drip { fill: var(--yolk); }
+    .steel { fill: #f4f8fb; stroke-width: 4; }
+    .more { fill: #fff4dc; }
+
+    * { transition: transform 300ms var(--out), opacity 1ms; }
+    .peel, .under { transform: scale(0.5); transform-origin: 170px 50px; }
+    .creases.b { opacity: 0; }
+    .yolk { transform: translate(0, -92px); }
+    .flap.last { transform-origin: 135px 85px; transform: none; }
+    .poked { transform-origin: 100px 180px; }
+    .drip { transform-origin: 134px 180px; transform: scaleY(0); }
+    .fork { transform: translate(8px, -10px); }
+    .more, .crumbs { opacity: 0; }
+
+    &[aria-pressed='true'] {
+      .tab { transform: rotate(180deg); }
+      .peel, .under { transform: none; }
+      .creases { opacity: 0; }
+      .creases.b { opacity: 1; }
+      .yolk { transform: none; transition: transform 380ms var(--snap); }
+      .flap.last { transform: rotate3d(1, 1, 0, 180deg); transition: transform 420ms var(--snap); }
+      .poked { transform: scale(1.05, 0.9); }
+      .drip { transform: none; transition-delay: 120ms; }
+      .fork { transform: translate(-20px, 22px); }
+      .more, .crumbs { opacity: 1; }
+    }
+    &.d5[aria-pressed='true'] .sheet { opacity: 0; }
+    }
+</style>

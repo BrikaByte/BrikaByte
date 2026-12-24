@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2508 2508" width="2508" height="2508">
+  <!-- The open hand he waves with, palm towards you, drawn in the logo's line and two skin tones. -->
+  <defs>
+    <path id="palm" d="M-70 6C-66 -30 -76 -58 -88 -92C-100 -130 -100 -176 -90 -222L104 -214C112 -160 104 -106 84 -66C74 -44 70 -20 74 6C40 38 -36 38 -70 6Z" />
+    <g id="fingers" fill="none" stroke-linecap="round">
+      <path d="M-62 -205C-74 -260 -84 -310 -96 -362" />
+      <path d="M-10 -215C-12 -280 -12 -340 -12 -396" />
+      <path d="M40 -212C48 -270 58 -320 68 -368" />
+      <path d="M82 -196C96 -236 112 -272 128 -308" />
+      <path d="M-56 -90C-92 -116 -124 -150 -146 -206" />
+    </g>
+    <mask id="skin" maskUnits="userSpaceOnUse" x="-260" y="-480" width="520" height="560"><use href="#palm" fill="#fff" /><use href="#fingers" stroke="#fff" stroke-width="51" /></mask>
+  </defs>
+  <g transform="translate(1945 1312) rotate(5)" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#palm" fill="#070303" stroke="#070303" stroke-width="42" />
+    <use href="#fingers" stroke="#070303" stroke-width="93" />
+    <use href="#palm" fill="#fbbc80" />
+    <use href="#fingers" stroke="#fbbc80" stroke-width="51" />
+    <g mask="url(#skin)" fill="none">
+      <!-- shade on the side away from the light, on every finger and the heel of the hand -->
+      <path stroke="#fa9661" stroke-width="17" d="M-34 -212C-46 -260 -58 -312 -68 -372M18 -222C16 -280 14 -340 16 -404M68 -216C76 -268 86 -318 98 -376M112 -204C122 -236 138 -268 156 -310" />
+      <path fill="#fa9661" d="M112 -230C104 -150 92 -110 62 -78C40 -50 0 -34 -30 -34C-56 -34 -76 -50 -90 -80C-120 -104 -150 -140 -172 -200L-176 -120L-80 60L100 60L140 -120Z" />
+      <path fill="#fbbc80" d="M-80 -108C-108 -132 -132 -170 -146 -216L-110 -200Z" />
+      <!-- the light edge the logo gives his other hand -->
+      <path stroke="#ffe0b4" stroke-width="7" d="M-86 -214C-96 -260 -108 -316 -120 -366M-34 -236V-396M16 -250C22 -290 32 -330 42 -372M68 -226C76 -250 88 -280 102 -312" />
+      <path stroke="#c96a3a" stroke-width="7" d="M-52 -178C-16 -160 40 -164 78 -186M-40 -152C-18 -130 -14 -96 -32 -62" />
+    </g>
+    <!-- lines between the fingers -->
+    <path fill="none" stroke="#070303" stroke-width="8" d="M-37 -250L-34 -212M14 -256V-214M64 -244L58 -206" />
+  </g>
+</svg>

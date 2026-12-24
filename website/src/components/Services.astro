@@ -1,0 +1,91 @@
+---
+import Brik from './Brik.astro';
+import Filling from './Filling.astro';
+import Mascot from './Mascot.astro';
+import { brik, services } from '../data/site';
+---
+<section class="ground porcelain" id="services" aria-labelledby="services-h" data-services>
+  <div class="wrap">
+    <div class="table">
+      <Brik />
+      <div class="host"><Mascot pose="think" poses={['surprised', 'celebrate']} /></div>
+    </div>
+    <div class="menu">
+      <h2 id="services-h">{brik.heading}</h2>
+      <p>{brik.intro}</p>
+      <p class="status" aria-live="polite" data-status data-closed={brik.status.closed} data-some={brik.status.some} data-all={brik.status.all}>{brik.status.closed}</p>
+      <ul>
+        {services.map((s) => (
+          <li>
+            <h3>
+              <button type="button" aria-expanded="false" aria-controls={`d-${s.id}`} data-service={s.id} data-found={s.found}>
+                <svg viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges">
+                  {s.glyph.flatMap((row, y) => [...row].map((c, x) => c === '#' && <rect x={x} y={y} width="1" height="1" />))}
+                </svg>
+                <span>{s.name}</span>
+                <i aria-hidden="true"></i>
+              </button>
+            </h3>
+            <p class="line">{s.line}</p>
+            <div class="detail" id={`d-${s.id}`}>
+              <div>
+                <svg viewBox="-56 -52 112 104" aria-hidden="true"><Filling id={s.id} /></svg>
+                <p>{s.detail}{s.link && <Fragment> <a href={s.link.href}>{s.link.label}</a></Fragment>}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* No padding below: he leans on the counter, which is the edge of the next section */
+  .porcelain { padding-bottom: 0; border-bottom: 10px solid var(--ink); }
+  .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 6.5rem); }
+  /* Held to the bottom of the window while the list scrolls, so what a tap changes is on screen and he always has an edge to lean on */
+  .table { position: sticky; bottom: 0; align-self: end; }
+  .menu { padding-bottom: var(--section); }
+  .table > :global(.brik) { width: min(100%, 64svh); margin-inline: auto; }
+  .host { width: min(58%, 38svh); margin: 1rem 0 0 auto; pointer-events: none; }
+  .menu > p { margin-top: 1rem; }
+  .status { font-weight: 700; color: var(--cobalt); }
+  ul { margin-top: 1.75rem; }
+  li { border-top: var(--line) solid var(--night); padding-block: 0.35rem 1.15rem; }
+  li:last-child { border-bottom: var(--line) solid var(--night); }
+  button { display: flex; align-items: center; gap: 0.9rem; width: 100%; padding: 0.85rem 0 0.5rem; border: 0; background: none; font: inherit; text-align: left; touch-action: manipulation; }
+  button svg { width: 1.6rem; height: 1.6rem; flex: none; fill: currentColor; }
+  button span { flex: 1; }
+  /* A little square of pastry that folds from + to - */
+  button i { position: relative; flex: none; width: 1.75rem; height: 1.75rem; }
+  button i::before, button i::after { content: ''; position: absolute; inset: 0; margin: auto; width: 1.1rem; height: 0.28rem; background: currentColor; transition: transform 260ms var(--out); }
+  button i::after { transform: rotate(90deg); }
+  [aria-expanded='true'] i::after { transform: none; }
+  .line { font-weight: 600; }
+  .detail { display: grid; grid-template-rows: 1fr; }
+  .detail > div { display: flex; align-items: center; gap: 1.25rem; overflow: hidden; min-height: 0; }
+  .detail svg { flex: none; width: 5.5rem; padding-block: 0.75rem 0.25rem; }
+  .detail p { padding-top: 0.5rem; }
+  .detail a { font-weight: 700; color: var(--cobalt); }
+  :global(html.js) .detail:not(.is-open) { grid-template-rows: 0fr; visibility: hidden; }
+  .detail { transition: grid-template-rows 260ms var(--out), visibility 260ms; }
+  :global(html:not(.js)) .status, :global(html:not(.js)) button i { display: none; }
+
+  /* A tall window shows the whole section: the brik stays put under the pointer, and he stands on the counter */
+  @media (min-width: 56.01rem) and (min-height: 70rem) {
+    .table { position: static; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; }
+    .table > :global(.brik) { flex: none; }
+    .host { position: sticky; bottom: 0; }
+  }
+  @media (max-width: 56rem) {
+    .wrap { display: flex; flex-direction: column; gap: 0; }
+    .menu, .table { display: contents; }
+    h2 { order: -4; }
+    .menu > p { order: -3; margin-top: 0.75rem; }
+    .table > :global(.brik) { order: -1; width: min(100%, 27rem); margin-block: 1.5rem; }
+    ul { margin-top: 0; }
+    /* After the last row, where he is on screen when the fourth corner opens */
+    .host { order: 1; width: min(72%, 20rem); margin-top: 2rem; }
+  }
+</style>

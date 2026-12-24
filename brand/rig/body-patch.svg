@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2508 2508" width="2508" height="2508">
+  <!-- The hoodie as it looks without the hand, briks and plate in front. Only shows where they hid it. -->
+  <defs>
+    <filter id="s" color-interpolation-filters="sRGB" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16" /></filter>
+    <filter id="m" color-interpolation-filters="sRGB" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7" /></filter>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#142444" d="M420 1100H1700V1800H420Z" />
+    <!-- the chest turns away from the light -->
+    <path filter="url(#s)" fill="#152747" d="M1180 1330C1120 1420 1070 1500 1090 1560C1130 1620 1250 1640 1400 1640L1540 1440L1500 1240Z" />
+    <path filter="url(#s)" fill="#0a152b" d="M905 1440C960 1500 1040 1580 1130 1640L1240 1830L840 1830C850 1700 880 1560 905 1440Z" />
+    <path filter="url(#s)" fill="#0c1931" d="M1080 1680C1240 1650 1420 1650 1620 1600L1640 1830L1080 1830Z" />
+    <!-- creases that pull towards the armpits -->
+    <g filter="url(#m)" fill="#050a17">
+      <path d="M880 1400C930 1430 980 1490 1000 1560C960 1520 910 1480 880 1470Z" />
+      <path d="M900 1540C960 1570 1010 1620 1030 1690C980 1640 930 1610 890 1600Z" />
+      <path d="M1590 1430C1550 1460 1510 1520 1500 1590C1530 1550 1570 1520 1600 1510Z" />
+    </g>
+    <!-- neck, down to the V of the hood -->
+    <path fill="#fbbc80" d="M1056 880L1330 960L1330 1130L1300 1182L1212 1296C1130 1230 1090 1140 1066 1040Z" />
+    <path fill="#fa9661" d="M1066 1030C1096 1120 1150 1210 1216 1284L1262 1230C1180 1190 1120 1130 1092 1050Z" />
+    <path fill="none" stroke="#fa9661" stroke-width="9" d="M1262 1130C1236 1160 1200 1176 1160 1170" />
+    <!-- hood, viewer-left side -->
+    <path fill="#142444" stroke="#030307" stroke-width="15" d="M1040 1040C1072 1050 1084 1110 1112 1166C1140 1220 1180 1262 1214 1294C1212 1316 1204 1330 1190 1344C1120 1290 1060 1236 990 1196C1000 1130 1020 1090 1040 1040Z" />
+    <path filter="url(#m)" fill="#070e1e" d="M1010 1190C1080 1230 1140 1280 1188 1326L1196 1306C1140 1260 1080 1206 1016 1160Z" />
+    <path fill="#5a5e9a" d="M1088 1120C1106 1170 1144 1226 1190 1266C1150 1246 1100 1186 1080 1130Z" />
+    <path fill="none" stroke="#030307" stroke-width="17" d="M930 1180C1030 1204 1110 1270 1190 1344" />
+    <!-- hood, viewer-right side -->
+    <path fill="#142444" d="M1300 1186L1420 1160L1420 1214C1340 1232 1260 1280 1196 1340C1200 1310 1206 1300 1214 1294C1250 1262 1280 1226 1300 1186Z" />
+    <path filter="url(#m)" fill="#070e1e" d="M1360 1206C1300 1226 1250 1270 1204 1322C1260 1290 1310 1262 1370 1246Z" />
+    <path fill="none" stroke="#030307" stroke-width="15" d="M1316 1166C1290 1220 1250 1262 1214 1294" />
+    <path fill="none" stroke="#030307" stroke-width="17" d="M1400 1222C1320 1244 1250 1290 1192 1344" />
+    <!-- zip -->
+    <path fill="none" stroke="#030307" stroke-width="10" d="M1172 1336C1182 1440 1198 1540 1224 1680L1240 1800M1192 1336C1204 1440 1220 1540 1244 1680L1262 1800" />
+    <!-- sleeve seam and the arm behind the raised forearm -->
+    <path filter="url(#m)" fill="#111f3e" d="M600 1500C700 1470 800 1440 880 1400C900 1520 860 1660 850 1830L560 1830C570 1700 580 1580 600 1500Z" />
+    <g filter="url(#m)" fill="#070d1c">
+      <path d="M868 1440C820 1500 740 1530 640 1540C740 1560 830 1550 876 1510Z" />
+      <path d="M862 1590C810 1640 720 1670 610 1676C720 1700 810 1690 856 1650Z" />
+      <path d="M850 1500C838 1600 820 1720 816 1830L850 1830L872 1560Z" />
+    </g>
+    <g fill="#5a5e9a">
+      <path d="M640 1574C700 1572 760 1580 806 1566C760 1592 700 1590 640 1588Z" />
+    </g>
+    <path fill="none" stroke="#030307" stroke-width="16" d="M850 1310C876 1360 892 1420 884 1480C868 1570 846 1660 846 1800" />
+    <!-- viewer-right armhole -->
+    <path fill="none" stroke="#030307" stroke-width="15" d="M1536 1240C1556 1310 1572 1400 1586 1500C1594 1600 1600 1700 1604 1800" />
+  </g>
+</svg>
