@@ -279,7 +279,7 @@ Body: BrikaByte is where we build apps, try odd ideas and learn in public. The b
 **Got something to fill?**
 Tell us what you're trying to make, fix or stop doing by hand. A rough idea is fine.
 Labels: What kind of thing is it? / What do you need? Extra option: Not sure yet. Button: Write it up on GitHub.
-Note: This opens a draft issue on GitHub. You'll need an account, and issues are public, so leave out anything private.
+Note: This opens a draft issue on GitHub. You'll need an account, and issues are public. No account, or something private? Email brikabyte@gmail.com.
 Empty error: Add a few words first, even rough ones. Fallback: Open a blank issue instead.
 After opening: Your draft is open on GitHub. It isn't sent until you submit it there.
 

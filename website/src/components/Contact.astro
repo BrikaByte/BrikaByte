@@ -21,7 +21,7 @@ const kinds = [...services.map((s) => s.name), contact.unsure];
         <label class="need" for="need">{contact.need}</label>
         <textarea id="need" name="body" rows="4" maxlength="4000" required aria-describedby="note"></textarea>
         <p class="error" id="need-error" data-error data-empty={contact.empty} data-long={contact.long} hidden></p>
-        <p class="note" id="note">{contact.note}</p>
+        <p class="note" id="note">{contact.note} <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
         <div class="send">
           <button class="button" type="submit">{contact.action}</button>
           <a href={issues} target="_blank" rel="noopener">{contact.fallback}</a>
@@ -58,7 +58,7 @@ const kinds = [...services.map((s) => s.name), contact.unsure];
   .error { width: fit-content; margin-top: 0.6rem; padding: 0.35rem 0.75rem; border-radius: 4px; background: var(--porcelain); color: var(--red); font-weight: 700; }
   .note { margin-top: 0.9rem; font-size: 1rem; }
   .send { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 1.5rem; }
-  .send a, .last a { color: var(--sky); font-weight: 600; padding-block: 0.6rem; }
+  .send a, .note a, .last a { color: var(--sky); font-weight: 600; padding-block: 0.6rem; }
   .sent:not(:empty) { margin-top: 1.25rem; font-weight: 700; }
   .host { align-self: end; width: 118%; margin-left: -6%; }
 

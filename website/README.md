@@ -16,7 +16,8 @@ A static Astro site. No backend, no analytics, no cookies.
 Everything lives in [`src/data/site.ts`](src/data/site.ts). Components hold no copy of their own beyond small labels.
 
 - **Add a project:** add an entry to `projects`. Another plate is laid on the page.
-- **Add an email or social account:** add it to `contactLinks`. It appears in the contact section. Only add links that work.
+- **Change the email:** edit `site.email`. It appears in the contact form and at the foot of the page. The root README has its own copy.
+- **Add a social account:** add it to `contactLinks`. It appears at the foot of the page. Only add links that work.
 - **Change a service:** edit `services`. The brik has four corners, so keep four.
 
 `README.md` in the root repeats the services and projects by hand. Update it too.

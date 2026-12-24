@@ -9,10 +9,12 @@ export const site = {
   description:
     'BrikaByte is a group of friends who build apps, automate dull jobs and work in the open.',
   repo: 'https://github.com/BrikaByte/BrikaByte',
+  email: 'brikabyte@gmail.com',
 };
 
-/** Real, working links only. Add an email or social account here and it appears in the contact section. */
+/** Real, working links only. Add a social account here and it appears at the foot of the page. */
 export const contactLinks: { label: string; href: string }[] = [
+  { label: site.email, href: `mailto:${site.email}` },
   { label: 'BrikaByte on GitHub', href: 'https://github.com/BrikaByte' },
 ];
 
@@ -123,7 +125,7 @@ export const contact = {
   unsure: 'Not sure yet',
   need: 'What do you need?',
   action: 'Write it up on GitHub',
-  note: "This opens a draft issue on GitHub. You'll need an account, and issues are public, so leave out anything private.",
+  note: "This opens a draft issue on GitHub. You'll need an account, and issues are public. No account, or something private? Email",
   empty: 'Add a few words first, even rough ones.',
   fallback: 'Open a blank issue instead',
   long: "That's too long for GitHub to take in one go. Shorten it, or open a blank issue and paste it there.",

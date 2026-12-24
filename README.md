@@ -35,7 +35,7 @@ Just this for now. We're a new studio, so the website is the first thing on the 
 
 Read the code, borrow an idea or tell us what we got wrong. Bug reports are a form of friendship.
 
-[Open an issue](https://github.com/BrikaByte/BrikaByte/issues/new) if something here is broken, or if you have an app, a dull job or an odd idea to talk about. Issues are public, so leave out anything private.
+[Open an issue](https://github.com/BrikaByte/BrikaByte/issues/new) if something here is broken, or if you have an app, a dull job or an odd idea to talk about. Issues are public, so for anything private, email [brikabyte@gmail.com](mailto:brikabyte@gmail.com).
 
 ## Run it yourself
 
