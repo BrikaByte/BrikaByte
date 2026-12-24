@@ -37,24 +37,6 @@ Read the code, borrow an idea or tell us what we got wrong. Bug reports are a fo
 
 [Open an issue](https://github.com/BrikaByte/BrikaByte/issues/new) if something here is broken, or if you have an app, a dull job or an odd idea to talk about. Issues are public, so for anything private, email [brikabyte@gmail.com](mailto:brikabyte@gmail.com).
 
-## Run it yourself
-
-You need Node 22.23.4 or newer.
-
-```sh
-cd website
-npm ci
-npm run dev
-```
-
-| Where | What's there |
-|:--|:--|
-| [`website/`](website/) | The site, its tests and how to change it |
-| [`assets/`](assets/) | Logo, mascot poses, emotes, animations and icons |
-| [`docs/design-system.md`](docs/design-system.md) | Colours, type, motion and how to use the mascot |
-| [`docs/reviews.md`](docs/reviews.md) | What each review found, how it was fixed, and what is still untested |
-
 <p align="center">
-  <img src="assets/mascot/emotes/brik-one.png" width="96" alt=""><br>
   Made by friends, best served warm.
 </p>

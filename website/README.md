@@ -4,6 +4,8 @@ A static Astro site. No backend, no analytics, no cookies.
 
 ## Commands
 
+You need Node 22.23.4 or newer. Run `npm ci` once first.
+
 | Command | What it does |
 |:--|:--|
 | `npm run dev` | Local site at `http://localhost:4321/BrikaByte/` |
