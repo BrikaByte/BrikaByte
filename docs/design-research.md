@@ -32,7 +32,7 @@ Five sections and one pause. Services come straight after the hero; projects and
 
 | # | Section | Ground | Mascot |
 |---|---|---|---|
-| 1 | Hero | Night `#021130`, flat | Wave, then idle/wink |
+| 1 | Hero | Night `#021130`, flat | Raises his brik, then idle/wink |
 | 2 | Services: the brik | Porcelain `#F4F8FB` | Think, surprised, celebrate |
 | 3 | Approach: six folds | Amber `#F89E1C` | None |
 | 4 | Projects and open source: the plate | Cobalt `#214370`, tiled | Code |
@@ -208,7 +208,7 @@ He is the host, not an assistant. He reacts to what visitors *do*, never to wher
 
 | Place | Resting pose | Change |
 |---|---|---|
-| Hero | Wave for 1.4s on first load | Settles to the original wink |
+| Hero | Raises his brik for 2.6s on first load | Settles to the original wink |
 | Services | Think | First flap: surprised for 1.2s. All four: celebrate, and he stays that way |
 | Projects | Code | None |
 | Contact | Eating brik | Draft opens: celebrate |

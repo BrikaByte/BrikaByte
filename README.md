@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/branding/banner.png">
-    <img src="assets/branding/banner.gif" width="960" alt="BrikaByte. A man with a moustache and a red fez holds a brik, winks and waves hello.">
+    <img src="assets/branding/banner.gif" width="960" alt="BrikaByte. A man with a moustache and a red fez holds a brik, winks and raises it hello.">
   </picture>
 </h1>
 

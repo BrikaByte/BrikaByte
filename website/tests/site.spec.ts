@@ -22,7 +22,7 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
     for (const s of await page.locator('section').all()) await s.scrollIntoViewIfNeeded();
     await page.waitForLoadState('networkidle');
     for (const b of await page.locator('[data-service]').all()) await b.click();
-    await page.waitForTimeout(1200); // he is celebrating with both arms up
+    await page.waitForTimeout(1200); // he is celebrating
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
@@ -222,7 +222,7 @@ test('keyboard focus shows on the main buttons', async ({ page }) => {
   }
 });
 
-test('on every size he is on screen when the last corner opens, and never floats', async ({ page }) => {
+test('he celebrates on screen when the last corner opens, or on phones once scrolled to, and never floats', async ({ page }) => {
   for (const [width, height] of [[1920, 1200], [1920, 1080], [1366, 768], [1024, 700], [900, 1200], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await visit(page);
@@ -230,7 +230,9 @@ test('on every size he is on screen when the last corner opens, and never floats
     await page.waitForTimeout(500);
     const rig = page.locator('#services [data-rig]');
     await expect(rig).toHaveAttribute('data-pose', 'celebrate');
+    if (width <= 896) await rig.scrollIntoViewIfNeeded(); // he stands under the list there
     await expect(rig).toBeInViewport({ ratio: 0.3 });
+    await expect(rig).not.toHaveAttribute('data-off');
     // His cut edge is at the bottom of the window, below it, or on the counter
     const gap = await rig.evaluate((r) => { const s = r.closest('section')!.getBoundingClientRect(); return Math.min(innerHeight, s.bottom - 10) - r.getBoundingClientRect().bottom; });
     expect(gap).toBeLessThan(2);
@@ -239,13 +241,19 @@ test('on every size he is on screen when the last corner opens, and never floats
   }
 });
 
-test('the hero text keeps clear of his tassel', async ({ page }) => {
+test('the hero text keeps clear of his tassel and the brik he raises', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // poses apply at once
   for (const [width, height] of [[900, 700], [1024, 768], [1100, 700], [1180, 620], [1180, 820], [1280, 660], [1366, 700], [1440, 740], [1536, 768], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     await visit(page);
     const overlap = await page.evaluate(() => {
-      const t = document.querySelector('.hero .p-tassel img')!.getBoundingClientRect();
-      return Math.max(...[...document.querySelectorAll('.words h1, .words p')].flatMap((e) => {
+      document.querySelector<HTMLElement>('.hero .rig')!.dataset.pose = 'wave';
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const tassel = box('.hero .p-tassel img');
+      const brik = box('.hero .p-brik[data-in~="wave"] img');
+      // The tilted brik's box has empty corners that reach the heading, so it is only held against the paragraph
+      return Math.max(...[['.words h1', tassel], ['.words p', tassel], ['.words p', brik]].flatMap(([s, t]: any) => {
+        const e = document.querySelector(s)!;
         const r = document.createRange();
         r.selectNodeContents(e);
         return [...r.getClientRects()].filter((l) => l.bottom > t.top && l.top < t.bottom).map((l) => l.right - t.left);

@@ -21,8 +21,8 @@ const url = `http://localhost:${server.address.port}/BrikaByte`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
 const png = { palette: true, quality: 92, effort: 10, dither: 0.6 };
-/** His stage plus a little at the right, where a raised hand swings past it. */
-const frame = async () => { const b = await page.locator('.rig').boundingBox(); return { ...b, width: Math.round(b.width * 1.05) }; };
+/** His stage plus a little at the left, where the raised brik swings past it. */
+const frame = async () => { const b = await page.locator('.rig').boundingBox(); const w = Math.round(b.width * 0.05); return { ...b, x: b.x - w, width: b.width + w }; };
 const small = (img, w) => sharp(img).resize(w).png(png);
 
 /** Every transparent still, trimmed. */
@@ -69,11 +69,11 @@ async function film(frames, clip) {
 const join = (imgs, w) => Promise.all(imgs.map((i) => sharp(i).resize(w).png().toBuffer())).then((b) => sharp(b, { join: { animated: true } }));
 const delays = (f) => f.map((x) => x[2]);
 /** Only the arm, head and face move in a loop; breathing would repaint the whole frame. */
-const noBreath = '.p-body,.p-sleeve-r,.p-head,.p-tassel,.p-hand-l{animation:none!important}';
+const noBreath = '.p-body,.p-sleeve-r,.p-head,.p-tassel,.p-hand-l{animation:none!important}[data-pose=wave] .p-hand-l{animation:wrist 1900ms 600ms!important}';
 
-// Both the elbow and the wrist are in full swing here, and 800ms later they are back where they were.
+// Both the elbow and the wrist are in full swing here, and 760ms later they are back where they were.
 const loops = {
-  wave: Array.from({ length: 8 }, (_, i) => ['wave', 740 + i * 100, 100]),
+  wave: Array.from({ length: 8 }, (_, i) => ['wave', 910 + i * 95, 95]),
   celebrate: Array.from({ length: 8 }, (_, i) => ['celebrate', 1160 + i * 85, 85]),
   code: Array.from({ length: 6 }, (_, i) => ['code', 1050 + i * 70, 70]),
 };
@@ -86,7 +86,7 @@ for (const [name, frames] of Object.entries(loops)) {
   if (((await sharp(file).metadata()).pages ?? 1) < 2) throw new Error(`${name}.webp does not move`);
 }
 
-// README banner: he winks, waves hello, blinks and is back where he began.
+// README banner: he winks, raises his brik hello and is back where he began.
 await page.goto(`${url}/card`, { waitUntil: 'networkidle' });
 await extra(noBreath);
 const blink = 5300 * 0.975;

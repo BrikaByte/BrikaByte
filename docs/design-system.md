@@ -80,7 +80,7 @@ He is the host, not an assistant. He reacts to what people do, never to where th
 | Pose | File name | Where he uses it |
 |:--|:--|:--|
 | `wink` | main | Hero, at rest |
-| `wave` | greeting | Hero, on arrival |
+| `wave` | greeting: he raises his brik and rocks it | Hero, on arrival |
 | `think` | thinking | Services, waiting |
 | `surprised` | surprised | First corner opened, the hero when poked, and the 404 page |
 | `celebrate` | celebrating | All four corners open, or a draft is ready |
@@ -92,7 +92,7 @@ He is the host, not an assistant. He reacts to what people do, never to where th
 - `assets/mascot/emotes/`: 256px squares for chat.
 - `assets/mascot/animations/`: looping WebP.
 
-He is always the drawing from the logo. `brand/rig/` cuts it into layers and repaints only what was hidden behind them. The hand with the brik is the original one. What the logo never shows is drawn by hand in the same line and colours: the open palm, the sleeve of the raised arm and the near rim of the plate (`brand/rig/*.svg`, `build.py`). A new pose is a new set of joint angles and a face. Don't redraw him in another style, don't generate him again from a prompt, and show him once per screen.
+He is always the drawing from the logo. `brand/rig/` cuts it into layers and repaints only what was hidden behind them. The hand with the brik is the original one. What the logo never shows is drawn by hand in the same line and colours: his second open eye, the closed smile and the small round mouth, the sleeve below the cuff and the near rim of the plate (`brand/rig/*.svg`, `build.py`). A new pose is a new set of joint angles and a face. Don't redraw him in another style, don't generate him again from a prompt, and show him once per screen.
 
 ## Voice
 

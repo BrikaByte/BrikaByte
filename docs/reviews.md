@@ -73,16 +73,29 @@ The round 3 fixes were confirmed: with 150 to 1300ms between pokes, his arm neve
 
 The engineer checked these two fixes on the final build, with the reviewer's remedy, the tests and a sweep of window sizes. The reviewer did not run a fifth round.
 
+## Mascot rework
+
+The four rounds passed the mascot too easily. The engineer went over every pose again beside the logo. No separate reviewer has checked this part.
+
+| Problem | Fix |
+| --- | --- |
+| The hand-drawn arm and open palm did not look like the logo | Removed. He raises his own brik instead, with the arm and hand from the logo |
+| His open eye, closed smile and surprised mouth did not match his face | Redrawn to match the original eye and line weight. Every other face part is cut straight from the logo |
+| Stray lines at the eyelids and brows, a notch at his jaw, a dash on the sleeve | Cleaned in `build.py` and the rig drawings |
+| The bitten brik missed his mouth | Arm and head angles changed so the bite meets it |
+| Raised, the brik came close to the text, the share card headline and the phone edge | Lower arm, narrower paragraph, new card layout, and a test |
+| On phones he can be just below the screen when the fourth corner opens. The test passed by luck of scrolling | Left: his celebration waits until he is seen. The test now says so |
+
 ## Results on the final build
 
 - `npm run build`: type check with 0 errors, 0 warnings and 0 hints.
 - `npm test`: 22 of 22 browser tests pass, in Chromium only.
-- Hero sweep, 779 window sizes from 897x560 to 2560x1100: no text touches the tassel (closest 23px), and the button is always on the first screen.
+- Hero sweep, 779 window sizes from 897x560 to 2560x1100: with the brik raised, no text comes closer than 35px to the brik or the tassel. On 25 widths from 320 to 896 he is never cut at the left edge.
 - Lighthouse on mobile, measured in round 3 and not repeated since: 99 performance, 100 accessibility, 100 best practices, 100 SEO.
 
 ## Not tested, and known limits
 
 - Real phones, Safari, Firefox and screen readers.
-- A small notch in the white outline at his jaw shows at 2x.
+- The laptop he codes on is a flat drawing, simpler than the rest of him.
 - `npm audit` lists advisories in Astro's build-time SVG tools. They don't reach the published page, and the only offered fix is a downgrade.
 - The repository has no licence, so others may read the code but not reuse it until the owners add one.

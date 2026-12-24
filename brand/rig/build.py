@@ -134,7 +134,11 @@ body_px = mix(body_px, np.full_like(im, (97, 150, 250)), soft(neck * cv2.dilate(
 nape = poly((974, 950), (1050, 930), (1050, 985), (1000, 990), (966, 982)) * cv2.dilate(head, disc(16))
 body_px[(nape > 0) & (bleed == 0)] = INK
 scratch = cv2.dilate(((im.min(2) > 60) & (poly((976, 940), (1040, 930), (1040, 975), (976, 975)) > 0)).astype(np.uint8), disc(3))
-body = np.maximum(body, nape)
+# likewise where his jaw meets the collar
+jaw = poly((1316, 978), (1376, 998), (1398, 1006), (1384, 1018), (1326, 1014))
+body_px[cv2.dilate(jaw, disc(3)) > 0] = INK
+cv2.line(body_px, (1064, 1004), (1067, 1046), INK.tolist(), 9, cv2.LINE_AA)
+body = np.maximum.reduce([body, nape, jaw])
 body = soft(np.maximum(body, bleed))
 sr_px, sr_a = svg("sleeve-right.svg")
 top_r = poly((1490, 1150), (1690, 1230), (1686, 1330), (1490, 1330)) * (1 - cv2.dilate(plate_zone, disc(6)))
@@ -148,25 +152,12 @@ crumb = cv2.dilate(((im.min(2) > 60) & (cuff > 0)).astype(np.uint8), disc(9)); c
 rim = np.maximum(rim, soft(crumb, 2))
 fore_px = mix(mix(f_px, im, fore_top), np.full_like(im, INK), rim)
 
-# the waving arm: the same cuff, mirrored and turned upright at the end of a new sleeve, with an open hand
-t = np.deg2rad(52)
-turn = np.float32([[-np.cos(t), -np.sin(t)], [-np.sin(t), np.cos(t)]])
-move = np.float32([1945, 1330]) - turn @ np.float32([872, 1545])
-M = np.hstack([turn, move[:, None]]).astype(np.float32)
-warp = lambda v: cv2.warpAffine(v.astype(np.float32), M, (N, N), flags=cv2.INTER_LINEAR)
-def stack(*ls):
-    px, a = ls[0]
-    for p, b in ls[1:]: px, a = mix(px, p, b), np.maximum(a, b)
-    return px, a
-cuff_px = mix(im, np.full_like(im, INK), rim)
 head_px, _ = over(im, "head-patch.svg")
 head_px[scratch > 0] = body_px[scratch > 0] = INK
 layers = {
     "plate": (plate_px, soft(plate_zone)), "tassel": (im, soft(tassel)), "head": (head_px, soft(head)), "body": (body_px, body),
     "sleeve-r": (mix(sr_px, im, seen), np.where(top_r > 0, soft(ins), sr_a)),
     "fore-l": (fore_px, np.maximum(f_a, soft(fore))), "hand": (hand_px, soft(hand)), "brik": (im, soft(brik)),
-    "fore-r": stack(svg("arm-right.svg"), (warp(cuff_px), warp(soft(cuff)).clip(0, 1))),
-    "hand-r": svg("palm.svg"),
 }
 # two bites out of the corner nearest his mouth, with an ink edge
 bite, edge = np.zeros((N, N), np.uint8), np.zeros((N, N), np.uint8)
@@ -179,18 +170,22 @@ plate_a = soft(plate_zone)
 
 # Face parts lifted from the original so every expression keeps his real brows, eye and moustache.
 lum = im.mean(2); dark = np.clip((150 - lum) / 60, 0, 1)
-diff = np.clip((np.abs(im - head_px).max(2) - 14) / 40, 0, 1)
-tache = poly((1130, 838), (1160, 822), (1215, 818), (1262, 806), (1300, 830), (1345, 808), (1385, 816), (1400, 836), (1392, 846), (1370, 850), (1345, 856), (1300, 850), (1262, 859), (1215, 861), (1180, 855), (1148, 846), (1128, 850))
-def keep(m):   # the largest piece only, no specks
-    _, l, st, _ = cv2.connectedComponentsWithStats((diff * m > .25).astype(np.uint8))
-    return soft(m) * soft(cv2.dilate((l == 1 + st[1:, 4].argmax()).astype(np.uint8), disc(3)), 1)
+tache = poly((1130, 838), (1150, 816), (1172, 814), (1160, 822), (1215, 818), (1262, 806), (1300, 830), (1345, 808), (1370, 802), (1396, 820), (1400, 850), (1390, 856), (1386, 846), (1370, 850), (1345, 856), (1300, 850), (1262, 859), (1215, 861), (1180, 855), (1152, 850), (1146, 874), (1134, 872))
+brow_l = poly((1056, 720), (1066, 660), (1100, 618), (1170, 612), (1236, 640), (1240, 690), (1180, 684), (1130, 684), (1090, 704))
+brow_r = poly((1304, 690), (1302, 640), (1322, 596), (1360, 582), (1386, 610), (1384, 640), (1346, 634), (1322, 652))
+chin = poly((1240, 940), (1290, 950), (1350, 926), (1352, 980), (1300, 996), (1240, 980))
+changed = cv2.dilate((np.abs(im - head_px).max(2) > 5).astype(np.uint8), disc(5))
+def own_face(*pts, less=None):
+    """His face exactly as drawn, wherever the blank skin differs from it."""
+    m = changed * poly(*pts)
+    if less is not None: m = m * (1 - cv2.dilate(less * (lum < 90).astype(np.uint8), disc(4)))
+    return soft(m, 2)
 face = {
-    "brow-l": dark * soft(poly((1056, 720), (1066, 660), (1100, 618), (1170, 612), (1236, 640), (1240, 690), (1180, 684), (1130, 684), (1090, 704))),
-    "brow-r": dark * soft(poly((1304, 690), (1302, 640), (1322, 596), (1360, 582), (1386, 610), (1384, 640), (1346, 634), (1322, 652))),
-    "wink": dark * soft(poly((1080, 770), (1086, 716), (1130, 690), (1190, 692), (1236, 712), (1236, 772))),
-    "eye": diff * soft(poly((1296, 720), (1302, 668), (1330, 646), (1384, 646), (1388, 756), (1340, 768), (1312, 748))),
-    "moustache": dark * soft(tache),
-    "smile": diff * keep(poly((1140, 866), (1240, 860), (1300, 852), (1396, 860), (1400, 900), (1366, 962), (1240, 972), (1160, 930))),
+    "brow-l": dark * soft(brow_l), "brow-r": dark * soft(brow_r), "moustache": dark * soft(tache),
+    "wink": own_face((1040, 640), (1262, 640), (1262, 790), (1040, 790), less=brow_l),
+    "eye": own_face((1282, 640), (1400, 640), (1400, 790), (1282, 790), less=brow_r),
+    "smile": own_face((1100, 790), (1420, 790), (1420, 1010), (1100, 1010), less=chin),
+    "chin": own_face((1240, 936), (1352, 926), (1352, 1000), (1240, 1000)) * soft(chin, 3),
 }
 
 # wordmark: its own silhouette component, once the plate and sleeve crumbs behind the "t" are cut away
@@ -217,7 +212,7 @@ if __name__ == "__main__":
     for n, (px, a) in layers.items():
         save(n, px, a)
         save(n + "-ring", WHITE, ring(a), .5, 70)
-    for n, a in face.items(): save("f-" + n, im, a, q=92)
+    for n, a in face.items(): save("f-" + n, np.full_like(im, INK) if "brow" in n else im, a, q=92)   # no skin along a raised brow
     (HERE.parent.parent / "website/src/data/rig-boxes.json").write_text(json.dumps(boxes))
     if PRE:
         def comp(order, bg=(184, 120, 74)):
@@ -229,8 +224,6 @@ if __name__ == "__main__":
             return comp([(WHITE, ring(a)) for _, a in order] + order)
         cv2.imwrite(str(PRE / "p0.png"), pose("sleeve-r", "tassel", "body", "head", "fore-l", "brik", "hand", "plate").astype(np.uint8))
         cv2.imwrite(str(PRE / "p1.png"), pose("sleeve-r", "tassel", "body", "head").astype(np.uint8))
-        cv2.imwrite(str(PRE / "p2.png"), pose("fore-r", "hand-r", "sleeve-r", "body", "tassel", "head", "fore-l", "brik", "hand", "plate").astype(np.uint8))
-        cv2.imwrite(str(PRE / "p4.png"), comp([layers["fore-r"], layers["hand-r"], layers["fore-l"], layers["hand"]]).astype(np.uint8))
         for i, sel in enumerate((face, ["brow-l", "brow-r", "eye", "moustache"])):
             cv2.imwrite(str(PRE / f"f{i}.png"), comp([(WHITE, ring(layers["head"][1])), layers["head"], *((im, face[k]) for k in sel)])[380:820, 700:1300].astype(np.uint8))
         cv2.imwrite(str(PRE / "orig.png"), im[580:1020, 940:1540].astype(np.uint8))

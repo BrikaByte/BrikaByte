@@ -35,7 +35,7 @@ const box = `${X} ${Y} ${W} ${H}`;
 /** Where each part turns, in artwork coordinates. */
 const joints: Record<string, [number, number]> = {
   head: [1180, 1036], tassel: [806, 480], 'sleeve-r': [1565, 1235],
-  'arm-r': [1835, 1680], 'hand-r': [1945, 1330], 'arm-l': [600, 1620], 'hand-l': [885, 1530], plate: [1791, 1690],
+  'arm-l': [600, 1620], 'hand-l': [885, 1530], plate: [1791, 1690],
 };
 const part = (n: string) => ({
   class: `part p-${n}`,
@@ -46,6 +46,7 @@ const has = (...p: Pose[]) => p.some((x) => used.has(x));
 const all: Pose[] = ['wink', 'wave', 'think', 'code', 'celebrate', 'surprised', 'eat'];
 const face: [string, Pose[]][] = [
   ['f-smile', ['wink', 'wave', 'celebrate']],
+  ['f-chin', ['wink', 'wave', 'think', 'code', 'celebrate', 'eat']],
   ['f-moustache', all],
   ['f-eye', ['wink', 'wave', 'think', 'code', 'surprised']],
   ['f-wink', ['wink', 'celebrate', 'eat']],
@@ -55,7 +56,7 @@ const face: [string, Pose[]][] = [
 const loading = eager ? 'eager' : 'lazy';
 const confetti = [
   [520, 330, 44, '#79aded'], [700, 250, 30, '#f89e1c'], [1000, 215, 26, '#feefce'], [1560, 300, 40, '#f89e1c'],
-  [1700, 230, 28, '#4377c2'], [2120, 420, 34, '#79aded'], [1640, 560, 26, '#f89e1c'], [440, 830, 32, '#f89e1c'],
+  [1700, 230, 28, '#4377c2'], [2120, 420, 34, '#79aded'], [1640, 560, 26, '#f89e1c'], [2090, 760, 32, '#f89e1c'],
   [470, 620, 24, '#4377c2'], [1590, 800, 30, '#feefce'],
 ] as const;
 const lap = 'M900 1700L878 1330C876 1302 892 1286 918 1286L1540 1286C1566 1286 1582 1302 1580 1330L1558 1700Z';
@@ -76,12 +77,6 @@ const lap = 'M900 1700L878 1330C876 1302 892 1286 918 1286L1540 1286C1566 1286 1
       const faces = (which: string[]) => face.filter(([n, p]) => which.includes(n) && has(...p)).map(([n, p]) => <div {...part(n)} data-in={p.join(' ')}>{img(n)}</div>);
       return (
         <div class="pass">
-          {has('wave', 'celebrate') && (
-            <div {...part('arm-r')}>
-              <div {...part('hand-r')}>{img('hand-r')}</div>
-              {img('fore-r')}
-            </div>
-          )}
           <div {...part('sleeve-r')}>{img('sleeve-r')}</div>
           <div {...part('body')}>{img('body')}</div>
           <div {...part('head')}>
@@ -90,26 +85,22 @@ const lap = 'M900 1700L878 1330C876 1302 892 1286 918 1286L1540 1286C1566 1286 1
             {!pass && (
               <Fragment>
                 <svg class="part" viewBox={box} fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <g data-in="wave think code surprised">
-                    <path fill="#fdfcfb" d="M1104 750C1110 716 1136 688 1166 688C1196 688 1218 714 1224 746C1204 774 1130 778 1104 750Z" />
-                    <path fill="#120505" d="M1118 716C1124 696 1144 686 1160 690C1182 696 1188 716 1186 736C1184 756 1172 768 1154 768C1134 768 1112 748 1118 716Z" />
-                    <path fill="#6b2a14" d="M1124 742C1136 752 1166 752 1181 742C1176 760 1166 767 1154 767C1140 767 1130 758 1124 742Z" />
-                    <circle cx="1168" cy="711" r="9" fill="#fdfcfb" />
-                    <path stroke="#070303" stroke-width="5" d="M1110 757C1136 778 1194 776 1220 752M1118 680C1140 656 1188 652 1212 674" />
-                    <path fill="#070303" d="M1086 748C1096 748 1102 742 1106 730C1114 700 1138 678 1168 677C1202 677 1222 706 1229 748C1216 720 1198 700 1168 699C1138 698 1122 718 1114 742C1108 756 1096 756 1086 748Z" />
+                  <g data-in="wave think code surprised" transform="translate(93 58) scale(0.92)">
+                    <path fill="#fdfcfb" d="M1110 744C1112 712 1136 692 1164 692C1192 692 1210 712 1213 742C1196 760 1130 764 1110 744Z" />
+                    <path fill="#0d0404" d="M1116 730C1116 706 1130 692 1149 692C1169 692 1182 706 1182 727C1182 746 1168 757 1149 757C1132 757 1118 750 1116 730Z" />
+                    <path fill="#5a2110" d="M1122 734C1134 745 1160 744 1174 730C1174 746 1164 754 1149 754C1136 754 1125 747 1122 734Z" />
+                    <circle cx="1160" cy="712" r="8" fill="#fdfcfb" />
+                    <path stroke="#1a0906" stroke-width="4" d="M1116 752C1138 764 1186 764 1210 748" />
+                    <path stroke="#3a150c" stroke-width="4" d="M1114 690C1134 668 1182 664 1208 688" />
+                    <path fill="#070303" d="M1086 736C1098 738 1105 732 1109 722C1116 698 1138 682 1165 682C1194 682 1214 704 1219 746C1206 716 1190 699 1164 698C1140 698 1124 712 1118 738C1110 746 1100 746 1086 736Z" />
                   </g>
-                  <g data-in="think"><path fill="#070303" d="M1206 898C1250 914 1304 908 1344 878C1312 918 1250 930 1206 898Z" /><path stroke="#b9582c" stroke-width="6" d="M1240 942C1258 950 1282 948 1298 940" /></g>
-                  <g data-in="code">
-                    <path fill="#070303" d="M1204 896C1250 908 1300 904 1340 884C1308 920 1246 926 1204 896Z" />
-                    <path stroke="#b9582c" stroke-width="6" d="M1240 942C1258 950 1282 948 1298 940" />
-                  </g>
-                  <g data-in="eat"><path stroke="#b9582c" stroke-width="7" d="M1142 876C1126 902 1138 934 1170 944M1360 872C1372 884 1374 900 1366 914" /></g>
+                  <path data-in="think code eat" fill="#070303" d="M1172 856C1206 898 1304 904 1350 852C1318 920 1206 918 1172 856Z" />
                   <g data-in="surprised">
-                    <path fill="#1a0708" stroke="#070303" stroke-width="11" d="M1262 880C1294 878 1308 902 1304 930C1300 958 1284 966 1264 966C1240 966 1224 952 1224 926C1224 898 1238 882 1262 880Z" />
-                    <path fill="#fb7768" d="M1234 940C1244 926 1284 926 1296 940C1292 956 1280 961 1264 961C1248 961 1238 954 1234 940Z" />
+                    <path fill="#1a0708" stroke="#070303" stroke-width="11" d="M1262 876C1288 874 1302 894 1299 916C1296 940 1281 948 1264 948C1244 948 1229 936 1229 913C1229 891 1242 878 1262 876Z" />
+                    <path fill="#fb7768" d="M1238 928C1248 914 1282 914 1292 926C1287 939 1277 943 1264 943C1251 943 1243 939 1238 928Z" />
                   </g>
                 </svg>
-                {faces(['f-smile', 'f-moustache', 'f-eye', 'f-wink'])}
+                {faces(['f-smile', 'f-chin', 'f-moustache', 'f-eye', 'f-wink'])}
                 <svg class="part" viewBox={box} fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <path data-in="celebrate eat" fill="#070303" d="M1298 736C1306 692 1360 682 1392 726C1360 704 1326 708 1298 736Z" />
                   <g class="lid lid-l"><path fill="#fbbc80" d="M1090 672H1236L1232 744C1200 782 1130 784 1096 752Z" /><path fill="#070303" d="M1088 742C1124 766 1196 766 1234 736C1204 790 1122 794 1088 742Z" /></g>
@@ -168,13 +159,11 @@ const lap = 'M900 1700L878 1330C876 1302 892 1286 918 1286L1540 1286C1566 1286 1
   .rig[data-pose='surprised'] [data-in~='surprised'],
   .rig[data-pose='eat'] [data-in~='eat'] { visibility: visible; }
 
-  /* At rest: the plate stands on the bottom edge, the free arm is down behind it */
+  /* At rest: the plate stands on the bottom edge */
   .p-body { transform-origin: 50% 100%; }
   .p-plate { transform: translateY(-3.7%) scale(0.96); }
   .p-laptop { transform: translateY(30%); }
-  .p-arm-r { transform: translate(-6%, 62%) rotate(-24deg); }
-  .p-hand-r { transform: rotate(-16deg); }
-  .lid { transform: scaleY(var(--open, 0)); }
+  .lid { opacity: 0; transform: scaleY(0); }
   .lid-l { transform-origin: 1162px 672px; }
   .lid-r { transform-origin: 1345px 668px; }
   /* An eye that is already shut has no lid. Hidden, not stopped: both lids keep one clock and always blink together */
@@ -182,31 +171,25 @@ const lap = 'M900 1700L878 1330C876 1302 892 1286 918 1286L1540 1286C1566 1286 1
 
   /* Poses: only joints move */
   [data-pose='wave'] .p-head { transform: rotate(2.5deg); }
-  [data-pose='wave'] .p-arm-r { transform: none; }
-  [data-pose='wave'] .p-hand-r { transform: none; }
-  [data-pose='wave'] .p-sleeve-r { transform: rotate(-16deg); }
-  [data-pose='wave'] .p-f-brow-l, [data-pose='wave'] .p-f-brow-r { transform: translateY(-0.7%); }
+  [data-pose='wave'] .p-arm-l { transform: translate(-5.6%, 6%) rotate(-38deg); }
+  [data-pose='wave'] .p-hand-l { transform: rotate(-6deg); }
+  [data-pose='wave'] .p-f-brow-l, [data-pose='wave'] .p-f-brow-r { transform: translateY(-1%); }
 
   [data-pose='think'] .p-head { transform: translateY(0.4%) rotate(-4deg); }
   [data-pose='think'] .p-arm-l { transform: translate(-0.5%, -3.4%) rotate(-3deg); }
   [data-pose='think'] .p-hand-l { transform: rotate(-7deg); }
-  [data-pose='think'] .p-f-brow-r { transform: translateY(-1.3%); }
-  [data-pose='think'] .p-f-brow-l { transform: translateY(0.7%); }
-  [data-pose='think'] .lid { --open: 0.2; }
+  [data-pose='think'] .p-f-brow-l { transform: translateY(-0.6%); }
+  [data-pose='think'] .p-f-brow-r { transform: translateY(-1.5%); }
 
   [data-pose='code'] .p-head { transform: translateY(1.4%) rotate(2.5deg); }
   [data-pose='code'] .p-arm-l { transform: translateY(26%); }
   [data-pose='code'] .p-plate { transform: translateY(40%); }
   [data-pose='code'] .p-laptop { transform: none; }
-  [data-pose='code'] .p-f-brow-l, [data-pose='code'] .p-f-brow-r { transform: translateY(0.6%); }
-  [data-pose='code'] .lid { --open: 0.42; }
+  [data-pose='code'] .p-f-brow-l { transform: translateY(-0.6%); }
 
-  [data-pose='celebrate'] .p-head { transform: translateY(-0.8%) rotate(-3deg); }
-  [data-pose='celebrate'] .p-arm-r { transform: translate(-1%, -3%) rotate(5deg); }
-  [data-pose='celebrate'] .p-hand-r { transform: rotate(4deg); }
-  [data-pose='celebrate'] .p-sleeve-r { transform: rotate(-19deg); }
-  [data-pose='celebrate'] .p-arm-l { transform: translate(-1.5%, -6%) rotate(-6deg); }
-  [data-pose='celebrate'] .p-hand-l { transform: rotate(-10deg); }
+  [data-pose='celebrate'] .p-head { transform: translateY(-0.8%) rotate(3.5deg); }
+  [data-pose='celebrate'] .p-arm-l { transform: translate(-7.6%, 5.4%) rotate(-43deg); }
+  [data-pose='celebrate'] .p-hand-l { transform: rotate(-2deg); }
   [data-pose='celebrate'] .p-f-brow-l, [data-pose='celebrate'] .p-f-brow-r { transform: translateY(-1%); }
 
   [data-pose='surprised'] .p-head { transform: translate(-0.5%, -1.4%) rotate(-3deg); }
@@ -215,9 +198,9 @@ const lap = 'M900 1700L878 1330C876 1302 892 1286 918 1286L1540 1286C1566 1286 1
   [data-pose='surprised'] .p-f-brow-l, [data-pose='surprised'] .p-f-brow-r { transform: translateY(-1.8%); }
   [data-pose='surprised'] .p-f-moustache { transform: translateY(-0.4%); }
 
-  [data-pose='eat'] .p-head { transform: translate(-0.8%, 1.2%) rotate(-3deg); }
-  [data-pose='eat'] .p-arm-l { transform: translate(4.4%, -11%) rotate(-3deg); }
-  [data-pose='eat'] .p-hand-l { transform: rotate(9deg); }
+  [data-pose='eat'] .p-head { transform: translate(-0.8%, 3%) rotate(-1deg); }
+  [data-pose='eat'] .p-arm-l { transform: translate(7.6%, -13.4%) rotate(-3deg); }
+  [data-pose='eat'] .p-hand-l { transform: rotate(4deg); }
   .rig[data-perk] .p-f-brow-l, .rig[data-perk] .p-f-brow-r { transform: translateY(-1.5%); }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -227,11 +210,10 @@ const lap = 'M900 1700L878 1330C876 1302 892 1286 918 1286L1540 1286C1566 1286 1
       .p-head { transition: transform 460ms var(--spring); }
       .p-f-brow-l, .p-f-brow-r, .p-f-moustache { transition: transform 200ms var(--out); }
       .p-sleeve-r { transition: transform 560ms var(--spring) 40ms; }
-      .p-arm-l, .p-arm-r { transition: transform 700ms var(--spring) 50ms; }
-      .p-hand-l, .p-hand-r { transition: transform 800ms var(--spring) 110ms; }
+      .p-arm-l { transition: transform 700ms var(--spring) 50ms; }
+      .p-hand-l { transition: transform 800ms var(--spring) 110ms; }
       .p-plate, .p-laptop { transition: transform 560ms var(--spring); }
-      .lid { transition: transform 200ms ease-out 160ms; }
-      &:is([data-pose='wink'], [data-pose='celebrate'], [data-pose='eat']) .lid { transition: transform 200ms ease-out 160ms, visibility 0s 230ms; }
+      &:is([data-pose='wink'], [data-pose='celebrate'], [data-pose='eat']) .lid { transition: visibility 0s 230ms; }
       .p-head [data-in] { transition: visibility 0s 95ms; }
       &[data-pose='eat'] .p-brik { transition: visibility 0s 700ms; }
       &[data-from='eat'] .p-brik { transition: visibility 0s 560ms; }
@@ -243,11 +225,10 @@ const lap = 'M900 1700L878 1330C876 1302 892 1286 918 1286L1540 1286C1566 1286 1
       .p-hand-l { animation: lift 4.4s ease-in-out 220ms infinite; }
       .lid { animation: blink 5.3s infinite; }
 
-      &[data-pose='wave'] .p-arm-r { animation: wave 2000ms 450ms; }
-      &[data-pose='wave'] .p-hand-r { animation: wrist 2000ms 530ms; }
+      &[data-pose='wave'] .p-arm-l { animation: wave 1900ms 520ms; }
+      &[data-pose='wave'] .p-hand-l { animation: lift 4.4s ease-in-out 220ms infinite, wrist 1900ms 600ms; }
       &[data-pose='surprised'] .p-plate { animation: hop 460ms; }
       &[data-pose='surprised'] .p-arm-l { animation: hop 420ms 40ms; }
-      &[data-pose='celebrate'] .p-arm-r { animation: pump 340ms ease-in-out 420ms 8 alternate; }
       &[data-pose='celebrate'] .p-arm-l { animation: pump 340ms ease-in-out 480ms 8 alternate; }
       &[data-pose='celebrate'] .confetti rect { animation: burst 620ms var(--out) backwards; }
       &[data-pose='code'] .p-sleeve-r { animation: type 210ms ease-in-out infinite alternate; }
@@ -262,14 +243,15 @@ const lap = 'M900 1700L878 1330C876 1302 892 1286 918 1286L1540 1286C1566 1286 1
   @keyframes sway { 30% { rotate: 0.9deg; } 75% { rotate: -0.7deg; } }
   @keyframes hang { 30% { rotate: 3deg; } 75% { rotate: -2.4deg; } }
   @keyframes blink {
-    0%, 95.6%, 100% { transform: scaleY(var(--open, 0)); animation-timing-function: ease-in; }
+    0%, 95.6%, 100% { opacity: 0; transform: scaleY(0); }
+    95.61%, 99.99% { opacity: 1; transform: scaleY(0); animation-timing-function: ease-in; }
     97.2%, 97.8% { transform: scaleY(1); animation-timing-function: ease-out; }
   }
   /* Starts and ends at rest, so he never snaps back */
-  @keyframes wave { 0%, 100% { rotate: 0deg; } 10%, 50% { rotate: 7deg; } 30%, 70% { rotate: -7deg; } from, 10%, 30%, 50%, 70% { animation-timing-function: ease-in-out; } }
-  @keyframes wrist { 0%, 100% { rotate: 0deg; } 10%, 50% { rotate: 11deg; } 30%, 70% { rotate: -9deg; } from, 10%, 30%, 50%, 70% { animation-timing-function: ease-in-out; } }
+  @keyframes wave { 0%, 100% { rotate: 0deg; } 15%, 55% { rotate: 4deg; } 35%, 75% { rotate: -3deg; } from, 15%, 35%, 55%, 75% { animation-timing-function: ease-in-out; } }
+  @keyframes wrist { 0%, 100% { rotate: 0deg; } 15%, 55% { rotate: 7deg; } 35%, 75% { rotate: -6deg; } from, 15%, 35%, 55%, 75% { animation-timing-function: ease-in-out; } }
   @keyframes hop { 0%, 100% { translate: 0 0; animation-timing-function: ease-out; } 40% { translate: 0 -2.6%; animation-timing-function: ease-in; } }
-  @keyframes pump { to { translate: 0 -3%; } }
+  @keyframes pump { to { translate: 0 -2%; } }
   @keyframes burst { from { translate: var(--dx) var(--dy); } }
   @keyframes type { to { translate: 0 0.3%; } }
   @keyframes chew { to { translate: 0 0.4%; } }
