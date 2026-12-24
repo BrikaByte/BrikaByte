@@ -81,6 +81,14 @@ p { max-width: 62ch; text-wrap: pretty; }
 
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 
+/* Selected text swaps to the brik's colours: amber on dark ground, night on light ground and amber buttons */
+::selection { background: var(--amber); color: var(--night); }
+:is(.porcelain, .tiled, .amber, .button) ::selection, .button::selection { background: var(--night); color: var(--amber); }
+/* Headings are set tight, so a highlight would cover the line above: only their letters change */
+:is(h1, h2, h3):not(.amber *)::selection { background: none; color: var(--amber); }
+:is(.porcelain h2, .porcelain h3, .porcelain h3 *, .tiled h3)::selection { background: none; color: var(--red); }
+img::selection { background: none; }
+
 /* A turned arm's box may pass the edge of a phone; it must not widen the page */
 .ground { overflow-x: clip; padding: var(--section) max(var(--gutter), env(safe-area-inset-left)) var(--section) max(var(--gutter), env(safe-area-inset-right)); }
 .night { background: var(--night); color: var(--cream); }

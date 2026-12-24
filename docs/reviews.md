@@ -84,6 +84,7 @@ The four rounds passed the mascot too easily. The engineer went over every pose 
 | Stray lines at the eyelids and brows, a notch at his jaw, a dash on the sleeve | Cleaned in `build.py` and the rig drawings |
 | The bitten brik missed his mouth | Arm and head angles changed so the bite meets it |
 | Raised, the brik came close to the text, the share card headline and the phone edge | Lower arm, narrower paragraph, new card layout, and a test |
+| When he raised the brik, his wrist lay on top of the cuff and showed where it was cut. The hand's outline was ragged and bits of neck clung to the brik | The wrist now runs on inside the sleeve and the cuff lies over it. Clean ink line around the hand and the brik |
 | On phones he can be just below the screen when the fourth corner opens. The test passed by luck of scrolling | Left: his celebration waits until he is seen. The test now says so |
 
 ## Results on the final build

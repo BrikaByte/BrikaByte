@@ -35,6 +35,8 @@ Sampled from the logo.
 
 Safe text pairs: cream on night (16.4:1), night on porcelain (17.5:1), night on amber (8.8:1), cobalt on porcelain (9.4:1), sky on night (8.0:1), red on porcelain (5.3:1). Never set amber text on porcelain (2.0:1) or red text on night (3.3:1).
 
+Selected text swaps colours: night on amber over dark grounds, amber on night over light ones and the amber section. Headings are set too tight for a highlight, so outside the amber section only their letters change: amber on dark, red on porcelain.
+
 There is no theme switch. Dark and light grounds alternate down the page by design, and each has its own pairs above.
 
 ## Type
@@ -92,7 +94,7 @@ He is the host, not an assistant. He reacts to what people do, never to where th
 - `assets/mascot/emotes/`: 256px squares for chat.
 - `assets/mascot/animations/`: looping WebP.
 
-He is always the drawing from the logo. `brand/rig/` cuts it into layers and repaints only what was hidden behind them. The hand with the brik is the original one. What the logo never shows is drawn by hand in the same line and colours: his second open eye, the closed smile and the small round mouth, the sleeve below the cuff and the near rim of the plate (`brand/rig/*.svg`, `build.py`). A new pose is a new set of joint angles and a face. Don't redraw him in another style, don't generate him again from a prompt, and show him once per screen.
+He is always the drawing from the logo. `brand/rig/` cuts it into layers and repaints only what was hidden behind them. The hand with the brik is the original one. What the logo never shows is drawn by hand in the same line and colours: his second open eye, the closed smile and the small round mouth, the wrist inside the cuff, the sleeve below it and the near rim of the plate (`brand/rig/*.svg`, `build.py`). A new pose is a new set of joint angles and a face. Don't redraw him in another style, don't generate him again from a prompt, and show him once per screen.
 
 ## Voice
 

@@ -111,12 +111,13 @@ const lap = 'M900 1700L878 1330C876 1302 892 1286 918 1286L1540 1286C1566 1286 1
             )}
           </div>
           <div {...part('arm-l')}>
-            {img('fore-l')}
+            {!pass && <svg class="part" viewBox={box}><path fill="#070303" d="M838 1440C880 1424 962 1530 966 1600L900 1610L820 1500Z" /></svg>}
             <div {...part('hand-l')}>
               {has('wink', 'wave', 'think', 'celebrate', 'surprised') && <div class="part p-brik" data-in="wink wave think code celebrate surprised">{img('brik')}</div>}
               {has('eat') && <div class="part p-brik" data-in="eat">{img('brik-bitten')}</div>}
               {img('hand')}
             </div>
+            {img('fore-l')}
           </div>
           {has('wink', 'wave', 'think', 'celebrate', 'surprised', 'eat') && <div {...part('plate')}>{img('plate')}</div>}
           {has('code') && (

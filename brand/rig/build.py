@@ -101,11 +101,24 @@ mix = lambda a, b, m: a * (1 - m[..., None]) + b * m[..., None]
 skin = hand * ((im[..., 2] > 150) & (im[..., 2] - im[..., 0] > 30) & ((im[..., 0] > 86) | (cv2.dilate(brik, disc(16)) == 0))).astype(np.uint8)
 skin = smooth(cv2.morphologyEx(cv2.morphologyEx(skin, cv2.MORPH_OPEN, disc(5)), cv2.MORPH_CLOSE, disc(4)), 2)
 _, lab = cv2.connectedComponents(skin); skin = (lab == lab[1480, 930]).astype(np.uint8) | (skin * poly((1040, 1160), (1200, 1160), (1200, 1400), (1040, 1400)))
-hand = cv2.morphologyEx(cv2.dilate(skin, disc(12)), cv2.MORPH_CLOSE, disc(7))
+# the wrist runs on inside the sleeve, so it can turn without showing where it ends
+stub = poly((856, 1470), (812, 1508), (880, 1606), (914, 1572), (900, 1500)) * (1 - skin)
+_, near_skin = cv2.distanceTransformWithLabels(1 - cv2.erode(skin, disc(6)), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+at = np.zeros(near_skin.max() + 1, np.int64); inner = cv2.erode(skin, disc(6)) > 0
+at[near_skin[inner]] = np.flatnonzero(inner)
+hand = smooth(cv2.morphologyEx(cv2.dilate(skin | stub, disc(12)), cv2.MORPH_CLOSE, disc(7)), 4)
 own = np.maximum(cv2.dilate(skin, disc(3)), (im.max(2) < 70).astype(np.uint8))   # never the brik behind it
 hand_px = mix(np.full_like(im, INK), im, soft(own, 1))
+hand_px = mix(hand_px, cv2.GaussianBlur(im.reshape(-1, 3)[at[near_skin]], (0, 0), 2), soft(cv2.dilate(stub, disc(3)), 2))
 cuff = smooth(cuff, 5)
+# the cuff lies over the wrist, so its ink edge is its own
+lip = cv2.dilate(skin, disc(13)) * (1 - skin) * poly((840, 1452), (926, 1588), (940, 1612), (900, 1660), (740, 1500))
+cuff = np.maximum(cuff, lip)
+# the brik: the pastry with an ink line grown around it, so nothing of his neck comes along
 brik = smooth(brik, 4)
+_, lab = cv2.connectedComponents(brik * (im.max(2) > 90).astype(np.uint8)); pastry = (lab == lab[1160, 1160]).astype(np.uint8)
+brik = smooth(brik * np.maximum(cv2.dilate(cv2.morphologyEx(pastry, cv2.MORPH_CLOSE, disc(12)), disc(13)), hand), 3)
+brik_px = mix(np.full_like(im, INK), im, soft(np.maximum(cv2.dilate(pastry, disc(2)), hand), 1))
 puff = poly((620, 1650), (640, 1596), (656, 1556), (686, 1518), (730, 1492), (775, 1488), (850, 1470), (880, 1700), (640, 1700))
 fore = np.maximum(smooth(puff, 4), cuff)
 
@@ -150,20 +163,20 @@ fore_top = np.maximum(soft(cuff, 2), soft(fore, 2) * np.clip((1628 - np.arange(N
 rim = soft(cuff - cv2.erode(cuff, disc(9)), 1.5) * (np.arange(N) > 1560)[:, None]
 crumb = cv2.dilate(((im.min(2) > 60) & (cuff > 0)).astype(np.uint8), disc(9)); crumb[:1625] = 0   # the wordmark's border on the cuff
 rim = np.maximum(rim, soft(crumb, 2))
-fore_px = mix(mix(f_px, im, fore_top), np.full_like(im, INK), rim)
+fore_px = mix(mix(f_px, im, fore_top), np.full_like(im, INK), np.maximum(rim, soft(lip, 1)))
 
 head_px, _ = over(im, "head-patch.svg")
 head_px[scratch > 0] = body_px[scratch > 0] = INK
 layers = {
     "plate": (plate_px, soft(plate_zone)), "tassel": (im, soft(tassel)), "head": (head_px, soft(head)), "body": (body_px, body),
     "sleeve-r": (mix(sr_px, im, seen), np.where(top_r > 0, soft(ins), sr_a)),
-    "fore-l": (fore_px, np.maximum(f_a, soft(fore))), "hand": (hand_px, soft(hand)), "brik": (im, soft(brik)),
+    "fore-l": (fore_px, np.maximum(f_a, soft(fore))), "hand": (hand_px, soft(hand)), "brik": (brik_px, soft(brik)),
 }
 # two bites out of the corner nearest his mouth, with an ink edge
 bite, edge = np.zeros((N, N), np.uint8), np.zeros((N, N), np.uint8)
 for x, y, r in ((1086, 1046, 44), (1140, 1036, 50), (1192, 1070, 38), (1062, 1096, 36)):
     cv2.circle(bite, (x, y), r, 1, -1); cv2.circle(edge, (x, y), r + 15, 1, -1)
-layers["brik-bitten"] = (mix(im, np.full_like(im, INK), soft(edge)), soft(brik * (1 - bite)))
+layers["brik-bitten"] = (mix(brik_px, np.full_like(im, INK), soft(edge)), soft(brik * (1 - bite)))
 
 # plate with the opened brik
 plate_a = soft(plate_zone)
@@ -222,7 +235,7 @@ if __name__ == "__main__":
         def pose(*order):
             order = [layers[o] if isinstance(o, str) else o for o in order]
             return comp([(WHITE, ring(a)) for _, a in order] + order)
-        cv2.imwrite(str(PRE / "p0.png"), pose("sleeve-r", "tassel", "body", "head", "fore-l", "brik", "hand", "plate").astype(np.uint8))
+        cv2.imwrite(str(PRE / "p0.png"), pose("sleeve-r", "tassel", "body", "head", "brik", "hand", "fore-l", "plate").astype(np.uint8))
         cv2.imwrite(str(PRE / "p1.png"), pose("sleeve-r", "tassel", "body", "head").astype(np.uint8))
         for i, sel in enumerate((face, ["brow-l", "brow-r", "eye", "moustache"])):
             cv2.imwrite(str(PRE / f"f{i}.png"), comp([(WHITE, ring(layers["head"][1])), layers["head"], *((im, face[k]) for k in sel)])[380:820, 700:1300].astype(np.uint8))
