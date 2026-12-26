@@ -11,6 +11,7 @@ AUTHOR_EMAIL = "brikabyte@gmail.com"
 WORD = "BrikaByte"
 YEARS = (2025, 2026)
 COMMITS_PER_DAY = 4
+SHADOW_PER_DAY = 2
 BACKGROUND_PER_DAY = 1
 PREFIX = "contrib-art:"
 
@@ -96,6 +97,10 @@ def main():
         while day.year == year and day <= today:
             target[day] = BACKGROUND_PER_DAY
             day += timedelta(days=1)
+        # One square down and right is 8 days later; Saturday is the bottom row, so it casts none.
+        shadow = [day + timedelta(days=8) for day in painted if day.weekday() != 5]
+        assert all(day in target for day in shadow), f"{year}: shadow falls outside the painted days"
+        target.update(dict.fromkeys(shadow, SHADOW_PER_DAY))
         target.update(dict.fromkeys(painted, COMMITS_PER_DAY))
         if args.dry_run:
             print(year, *grid, sep="\n")
