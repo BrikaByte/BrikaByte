@@ -3,6 +3,7 @@
 import argparse
 import os
 import subprocess
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
 AUTHOR_NAME = "BrikaByte"
@@ -10,6 +11,7 @@ AUTHOR_EMAIL = "brikabyte@gmail.com"
 WORD = "BrikaByte"
 YEARS = (2025, 2026)
 COMMITS_PER_DAY = 4
+BACKGROUND_PER_DAY = 1
 PREFIX = "contrib-art:"
 
 # Every letter sits on the bottom row, y included, so the word reads as one line.
@@ -69,13 +71,14 @@ def paint_dates(grid, start, year, today):
                 yield day
 
 
-def already_painted():
-    result = subprocess.run(
-        ["git", "log", "--all", f"--grep=^{PREFIX}", "--format=%H", "-n", "1"],
+def commits_by_day():
+    log = subprocess.run(
+        ["git", "log", f"--grep=^{PREFIX}", "--format=%s"],
         capture_output=True,
         text=True,
-    )
-    return bool(result.stdout.strip())
+        check=True,
+    ).stdout
+    return Counter(line.split()[1] for line in log.splitlines())
 
 
 def main():
@@ -84,21 +87,23 @@ def main():
     args = parser.parse_args()
 
     today = datetime.now(timezone.utc).date()
-    days = []
+    target = {}
     for year in YEARS:
         start, grid = placed_pattern(build_rows(WORD), year)
         painted = list(paint_dates(grid, start, year, today))
         assert len(painted) == "".join(grid).count("#"), f"{year}: part of the word is outside the year or in the future"
-        days += painted
+        day = date(year, 1, 1)
+        while day.year == year and day <= today:
+            target[day] = BACKGROUND_PER_DAY
+            day += timedelta(days=1)
+        target.update(dict.fromkeys(painted, COMMITS_PER_DAY))
         if args.dry_run:
             print(year, *grid, sep="\n")
 
+    done = commits_by_day()
+    missing = [(day, i) for day, count in target.items() for i in range(done[day.isoformat()], count)]
     if args.dry_run:
-        print(f"{len(days)} days, {len(days) * COMMITS_PER_DAY} commits")
-        return
-
-    if already_painted():
-        print("already painted")
+        print(f"{len(missing)} commits to add")
         return
 
     env = os.environ.copy()
@@ -108,18 +113,17 @@ def main():
         GIT_COMMITTER_NAME=AUTHOR_NAME,
         GIT_COMMITTER_EMAIL=AUTHOR_EMAIL,
     )
-    for day in days:
-        for i in range(COMMITS_PER_DAY):
-            stamp = f"{day.isoformat()}T12:00:0{i}+0000"
-            env["GIT_AUTHOR_DATE"] = stamp
-            env["GIT_COMMITTER_DATE"] = stamp
-            subprocess.run(
-                ["git", "commit", "--allow-empty", "-m", f"{PREFIX} {day.isoformat()} {i}"],
-                env=env,
-                check=True,
-                stdout=subprocess.DEVNULL,
-            )
-    print(f"painted {len(days)} days, {len(days) * COMMITS_PER_DAY} commits")
+    for day, i in missing:
+        stamp = f"{day.isoformat()}T12:00:0{i}+0000"
+        env["GIT_AUTHOR_DATE"] = stamp
+        env["GIT_COMMITTER_DATE"] = stamp
+        subprocess.run(
+            ["git", "commit", "--allow-empty", "-m", f"{PREFIX} {day.isoformat()} {i}"],
+            env=env,
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+    print(f"added {len(missing)} commits")
 
 
 if __name__ == "__main__":

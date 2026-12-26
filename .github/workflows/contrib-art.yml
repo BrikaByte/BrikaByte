@@ -2,6 +2,9 @@ name: Contribution art
 
 on:
   workflow_dispatch:
+  schedule:
+    # Fill in the last days of 2026 as they arrive; does nothing once both years are full.
+    - cron: '17 12 27-31 12 *'
 
 permissions:
   contents: write
