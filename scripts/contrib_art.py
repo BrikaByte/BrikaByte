@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paint BrikaByte across the calendar-year contribution grid with backdated commits."""
+"""Paint BrikaByte across the 2025 and 2026 contribution grids with backdated commits."""
 import argparse
 import os
 import subprocess
@@ -8,18 +8,20 @@ from datetime import date, datetime, timedelta, timezone
 AUTHOR_NAME = "BrikaByte"
 AUTHOR_EMAIL = "brikabyte@gmail.com"
 WORD = "BrikaByte"
+YEARS = (2025, 2026)
 COMMITS_PER_DAY = 4
 PREFIX = "contrib-art:"
 
+# Every letter sits on the bottom row, y included, so the word reads as one line.
 GLYPHS = {
     "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
-    "r": ["....", "#.##", "##..", "#...", "#...", "#...", "...."],
-    "i": [".#.", "...", ".#.", ".#.", ".#.", ".#.", "..."],
-    "k": ["#...", "#..#", "#.#.", "##..", "#.#.", "#..#", "...."],
-    "a": [".....", ".###.", "....#", ".####", "#...#", ".####", "....."],
-    "y": [".....", "#...#", "#...#", "#...#", ".####", "....#", ".###."],
-    "t": [".#..", ".#..", "###.", ".#..", ".#..", ".##.", "...."],
-    "e": [".....", ".###.", "#...#", "#####", "#....", ".###.", "....."],
+    "r": ["....", "....", "#.##", "##..", "#...", "#...", "#..."],
+    "i": ["#", ".", "#", "#", "#", "#", "#"],
+    "k": ["#...", "#...", "#..#", "#.#.", "##..", "#.#.", "#..#"],
+    "a": [".....", ".....", ".###.", "....#", ".####", "#...#", ".####"],
+    "y": [".....", ".....", "#...#", "#...#", ".####", "....#", ".###."],
+    "t": [".#.", ".#.", "###", ".#.", ".#.", ".#.", ".##"],
+    "e": [".....", ".....", ".###.", "#...#", "#####", "#....", ".###."],
 }
 
 
@@ -82,14 +84,16 @@ def main():
     args = parser.parse_args()
 
     today = datetime.now(timezone.utc).date()
-    year = today.year
-    start, grid = placed_pattern(build_rows(WORD), year)
-    days = list(paint_dates(grid, start, year, today))
-    assert days, "no paintable days"
+    days = []
+    for year in YEARS:
+        start, grid = placed_pattern(build_rows(WORD), year)
+        painted = list(paint_dates(grid, start, year, today))
+        assert len(painted) == "".join(grid).count("#"), f"{year}: part of the word is outside the year or in the future"
+        days += painted
+        if args.dry_run:
+            print(year, *grid, sep="\n")
 
     if args.dry_run:
-        for row in grid:
-            print(row)
         print(f"{len(days)} days, {len(days) * COMMITS_PER_DAY} commits")
         return
 
